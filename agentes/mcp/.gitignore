@@ -1,0 +1,5 @@
+# Borradores creados al usar el servidor desde un host (E5): son datos de prueba, no código
+borradores/
+# Sandbox del analista (E4): se recrea en cada ejecución
+trabajo/
+__pycache__/
