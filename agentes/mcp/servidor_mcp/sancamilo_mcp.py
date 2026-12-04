@@ -1,4 +1,4 @@
-"""Servidor MCP de San Camilo en Línea (Lab 11, E2; catálogo optimizado en E6).
+"""Servidor MCP de San Camilo en Línea (Lab 11, E2; catálogo optimizado en E6; reto B en MRTR).
 
 Expone el proyecto una sola vez, mediante el protocolo MCP (especificación 2026-07-28, SDK oficial `mcp` v2),
 para que cualquier host compatible (VS Code + Copilot, Claude Code, Gemini CLI o el agente del Lab 10) lo use.
@@ -8,6 +8,9 @@ para que cualquier host compatible (VS Code + Copilot, Claude Code, Gemini CLI o
   E6: catálogo optimizado (descripciones breves, valores válidos como enum en el esquema y sin
   ejecutar_pruebas): ~1 207 → ~747 tokens por llamada al modelo (agentes/mcp/protocolo.md).
   E7: todo texto libre tiene maxLength (hallazgo del auditor, agentes/mcp/seguridad.md).
+  Reto B: registrar_pedido_borrador pide confirmación al usuario con una petición de varias vueltas (MRTR,
+  2026-07-28): la primera respuesta es input_required con el resumen del borrador; el archivo solo se crea
+  cuando el cliente reintenta con la confirmación (agentes/mcp/reto-mrtr.md).
   Recursos (los elige el host):       sancamilo://puestos, sancamilo://mercados/{codigo},
                                       sancamilo://pedidos/estados, sancamilo://adr/{numero}
   Prompts (los elige el usuario):     oferta_del_dia, criterios_aceptacion (prompt v3.1 del Lab 09)
@@ -33,10 +36,11 @@ RAIZ = Path(__file__).resolve().parents[3]                       # raíz del rep
 sys.path.insert(0, str(RAIZ / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from mcp.server.mcpserver import MCPServer                       # noqa: E402
+from mcp.server.mcpserver import (AcceptedElicitation, Context, Elicit, ElicitationResult,  # noqa: E402
+                                  MCPServer, Resolve)
 from mcp.server.mcpserver.exceptions import ResourceError, ToolError  # noqa: E402
 from mcp.types import ToolAnnotations                            # noqa: E402
-from pydantic import Field                                        # noqa: E402
+from pydantic import BaseModel, Field                             # noqa: E402
 
 from catalogo.vitrina import buscar_productos                    # noqa: E402  (regla del issue 02: sin agotados)
 from comun.excepciones import ReglaNegocioError                  # noqa: E402
@@ -156,6 +160,47 @@ def _producto_de_linea(i: int, linea: dict, codigo_mercado: str):
     return producto, cantidad
 
 
+def _armar_borrador(cliente, celular, lineas, entrega, distrito, mercado) -> tuple:
+    """Valida contra el dominio y calcula el pedido borrador SIN escribir nada (se usa en las dos vueltas)."""
+    reglas = _mercado(mercado)
+    cliente = _validar_datos_borrador(cliente, celular, entrega, distrito, lineas)
+    pedido = Pedido(Cliente(cliente, celular, distrito or "-"), entrega, distrito or None, mercado=reglas.codigo)
+    for i, linea in enumerate(lineas, 1):
+        pedido.agregar_linea(*_producto_de_linea(i, linea, reglas.codigo))   # estado CREADO: no reserva stock
+    tarifa = (TarifaPorZona(dict(reglas.zonas_delivery), reglas.tarifa_por_defecto, reglas.delivery_gratis_desde)
+              if entrega == "DELIVERY" else TarifaRecojo())
+    pedido.costo_envio = tarifa.calcular(pedido.subtotal(), pedido.distrito)
+    return pedido, reglas, cliente
+
+
+class Confirmacion(BaseModel):
+    """Lo único que se le pide al usuario: un sí o un no (formulario de elicitation)."""
+    confirmar: bool = Field(description="true para crear el pedido borrador; false para descartarlo")
+
+
+def resumen_borrador(pedido: Pedido, cliente: str, celular: str) -> str:
+    lineas = "; ".join(f"{l.cantidad.normalize():f} {l.producto.unidad_medida} de {l.producto.nombre} (puesto "
+                       f"{l.producto.comerciante.numero_puesto}) S/ {_soles(l.subtotal()):.2f}" for l in pedido.lineas())
+    envio = (f"delivery a {pedido.distrito} S/ {_soles(pedido.costo_envio):.2f}" if pedido.distrito
+             else "recojo en el mercado")
+    return (f"¿Crear el pedido borrador de {cliente} ({celular})? {lineas}; {envio}. Total S/ {_soles(pedido.total()):.2f}. "
+            "No se cobra ni se reserva stock: el cliente lo confirma y paga en la PWA.")
+
+
+def _pedir_confirmacion(cliente, celular, lineas, entrega, distrito, mercado, ctx: Context):
+    """Reto B (MRTR): primera vuelta. Valida, calcula y PREGUNTA; todavía no escribe nada.
+
+    En 2026-07-28 el SDK convierte el Elicit en un resultado input_required con un requestState sellado; el
+    cliente reintenta tools/call con la respuesta y ese estado. Si los datos cambian entre vueltas (otro total),
+    la pregunta cambia y se vuelve a preguntar: el usuario confirma exactamente lo que vio."""
+    pedido, _, cliente = _armar_borrador(cliente, celular, lineas, entrega, distrito, mercado)
+    elicitation = ctx.client_capabilities.elicitation if ctx.client_capabilities else None
+    if elicitation is None:
+        raise ToolError("Esta herramienta pide confirmación al usuario antes de escribir (MRTR) y su cliente no "
+                        "declara la capacidad elicitation: no se creó ningún borrador")
+    return Elicit(resumen_borrador(pedido, cliente, celular), Confirmacion)
+
+
 def _guardar_borrador(pedido: Pedido, datos: dict) -> "Borrador":
     """Crea BORRADOR-NN.json con el siguiente número libre. Modo "x": nunca sobrescribe un archivo existente."""
     BORRADORES.mkdir(parents=True, exist_ok=True)
@@ -252,26 +297,32 @@ def liquidacion_por_puesto(inicio: Fecha, fin: Fecha, mercado: Mercado = "SAN_CA
             "puestos": {n: {k: _soles(v) for k, v in f.items()} for n, f in sorted(acumulado.items())}}
 
 
+# Centinela en vez de None: con Python < 3.11, un default None vuelve el tipo Optional[...] y el SDK
+# rechaza Resolve(...) dentro de una unión. Si no hay respuesta, se trata como «no respondió».
+_SIN_RESPUESTA = object()
+
+
 @mcp.tool(title="Registrar pedido borrador",
           annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False,
                                       open_world_hint=False))
 def registrar_pedido_borrador(cliente: Annotated[str, Field(max_length=60)], celular: Annotated[str, Field(max_length=15)],
                               lineas: Annotated[list[LineaBorrador], Field(max_length=10)],
                               entrega: Literal["RECOJO_MERCADO", "DELIVERY"] = "RECOJO_MERCADO",
-                              distrito: Texto = "", mercado: Mercado = "SAN_CAMILO") -> Borrador:
-    """ESCRIBE: crea un pedido borrador (estado CREADO) en un archivo nuevo; no reserva stock ni cobra, el
-    cliente lo paga en la PWA. celular: 9 dígitos sin espacios (958123456); distrito obligatorio con DELIVERY;
+                              distrito: Texto = "", mercado: Mercado = "SAN_CAMILO",
+                              confirmacion: Annotated[ElicitationResult[Confirmacion],
+                                                      Resolve(_pedir_confirmacion)] = _SIN_RESPUESTA) -> Borrador:
+    """ESCRIBE, tras confirmar con el usuario: crea un pedido borrador (estado CREADO) en un archivo nuevo; no
+    reserva stock ni cobra. celular: 9 dígitos sin espacios (958123456); distrito obligatorio con DELIVERY;
     1 a 10 líneas con el nombre exacto y el puesto que devuelve buscar_producto."""
-    reglas = _mercado(mercado)
-    cliente = _validar_datos_borrador(cliente, celular, entrega, distrito, lineas)
-    pedido = Pedido(Cliente(cliente, celular, distrito or "-"), entrega, distrito or None, mercado=reglas.codigo)
-    for i, linea in enumerate(lineas, 1):
-        pedido.agregar_linea(*_producto_de_linea(i, linea, reglas.codigo))   # estado CREADO: no reserva stock
-    tarifa = (TarifaPorZona(dict(reglas.zonas_delivery), reglas.tarifa_por_defecto, reglas.delivery_gratis_desde)
-              if entrega == "DELIVERY" else TarifaRecojo())
-    pedido.costo_envio = tarifa.calcular(pedido.subtotal(), pedido.distrito)
+    pedido, reglas, cliente = _armar_borrador(cliente, celular, lineas, entrega, distrito, mercado)
+    if not (isinstance(confirmacion, AcceptedElicitation) and confirmacion.data.confirmar):
+        accion = {"accept": "respondió que no", "decline": "rechazó la pregunta",
+                  "cancel": "canceló"}.get(getattr(confirmacion, "action", ""), "no respondió")
+        return {"borrador": "", "estado": "DESCARTADO", "subtotal": _soles(pedido.subtotal()),
+                "costo_envio": _soles(pedido.costo_envio), "total": _soles(pedido.total()), "lineas": [],
+                "aviso": f"El usuario {accion}: no se creó ningún archivo."}
     return _guardar_borrador(pedido, {"cliente": cliente, "celular": celular, "entrega": entrega,
-                                      "distrito": distrito, "mercado": reglas.codigo})
+                                      "distrito": distrito, "mercado": reglas.codigo, "confirmado_por": "usuario (MRTR)"})
 
 
 # ------------------------------------ RECURSOS ------------------------------------

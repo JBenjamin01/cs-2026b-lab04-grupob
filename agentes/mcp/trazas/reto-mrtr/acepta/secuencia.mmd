@@ -1,0 +1,14 @@
+sequenceDiagram
+    autonumber
+    participant H as Host: cliente-mrtr (cliente MCP)
+    participant S as Servidor sancamilo (stdio)
+    H->>S: server/discover
+    S-->>H: OK 585 B (861.6 ms)
+    Note over H,S: sin initialize ni sesión: cada petición lleva su versión en _meta
+    H->>S: tools/call registrar_pedido_borrador
+    S-->>H: input_required: elicitation/create (4.8 ms)
+    Note over H,S: el host muestra la pregunta y el usuario responde: «¿Crear el pedido borrador de Carmen Q. (95…»
+    H->>S: tools/call registrar_pedido_borrador (reintento con inputResponses + requestState)
+    S-->>H: OK 1072 B (5.1 ms)
+    H->>S: tools/list
+    S-->>H: OK 5129 B (4.0 ms)

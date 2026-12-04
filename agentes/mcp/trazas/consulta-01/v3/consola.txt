@@ -1,0 +1,31 @@
+
+=== EDICIÓN PROPUESTA en registrar_pedido_borrador (servidor MCP sancamilo) ===
+--- antes
+(nada: la herramienta solo crea un registro nuevo)
++++ después
+{
+ "cliente": "Carmen Q.",
+ "celular": "958123456",
+ "lineas": [
+  {
+   "producto": "Papa amarilla",
+   "puesto": "41",
+   "cantidad": 2
+  },
+  {
+   "producto": "Palta fuerte",
+   "puesto": "12",
+   "cantidad": 1
+  }
+ ],
+ "entrega": "DELIVERY",
+ "distrito": "Cayma",
+ "mercado": "SAN_CAMILO"
+}
+¿Aprueba esta edición? [s/n]: s
+
+=== EL SERVIDOR PIDE CONFIRMACIÓN (input_required) ===
+¿Crear el pedido borrador de Carmen Q. (958123456)? 2 kg de Papa amarilla (puesto 41) S/ 7.60; 1 kg de Palta fuerte (puesto 12) S/ 9.00; delivery a Cayma S/ 8.00. Total S/ 24.60. No se cobra ni se reserva stock: el cliente lo confirma y paga en la PWA.
+¿Confirma? [s/n]: s
+
+ANALISTA: Pedido borrador BORRADOR-01 registrado para Carmen Q. (estado CREADO, sin reserva de stock ni cobro): 2 kg de papa amarilla del puesto 41 (Verduras Mamá Juana) a S/ 3.80 = S/ 7.60 y 1 kg de palta fuerte del puesto 12 (Frutas Doña Rosa) a S/ 9.00. Subtotal S/ 16.60 + delivery a Cayma S/ 8.00 = total S/ 24.60. Solo el puesto 41 tiene papa amarilla con stock en el San Camilo. Falta que la clienta confirme y pague con Yape o Plin en la PWA.

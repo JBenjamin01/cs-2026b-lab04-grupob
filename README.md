@@ -508,12 +508,23 @@ Detalles: [agente vía MCP (E4)](agentes/mcp/agente-via-mcp.md) · [protocolo y 
 
 ```bash
 pip install "mcp>=2" pytest matplotlib
-python -m pytest -q agentes/mcp/pruebas                        # 46 passed: contrato, agente vía MCP y auditor
+python -m pytest -q agentes/mcp/pruebas                        # 59 passed: contrato, agente vía MCP, auditor y MRTR
 python agentes/mcp/cliente/explorar.py                          # usa el servidor como un host
-cd agentes && python analista_mcp.py 01 --humano && cd ..       # agente del Lab 10 vía MCP; aprobar con «s»
+cd agentes && python analista_mcp.py 01 --humano && cd ..       # agente del Lab 10 vía MCP; aprobar y confirmar con «s»
+python agentes/mcp/cliente/confirmar_mrtr.py                    # reto B: confirmación en dos vueltas (input_required)
 python agentes/mcp/cliente/traza_mcp.py agentes/mcp/trazas/consulta-01/v2   # secuencia + métricas
 python agentes/mcp/cliente/auditar.py                           # servidor propio: OK · terceros/clima_mcp.py: 2 ALTA
 ```
+
+### Reto opcional B: confirmación con peticiones de varias vueltas (MRTR)
+
+`registrar_pedido_borrador` ya no escribe en la primera llamada: responde `input_required` con el resumen del
+borrador (líneas, envío y total) y un `requestState` sellado; el archivo solo se crea cuando el cliente reintenta
+con la confirmación del usuario. Un estado alterado o reutilizado con otros argumentos se rechaza, y si el total
+cambia entre vueltas se vuelve a preguntar. Sin la capacidad `elicitation` no hay escritura. 13 pruebas en
+`agentes/mcp/pruebas/test_mrtr.py`; detalle en [reto-mrtr.md](agentes/mcp/reto-mrtr.md).
+
+![Secuencia MRTR](agentes/mcp/trazas/reto-mrtr/acepta/secuencia.png)
 
 ## Estructura del repositorio
 
@@ -543,11 +554,11 @@ cs-2026b-lab04-grupob/
 │   └── mcp/                   # Lab 11: servidor MCP
 │       ├── diseno/catalogo-mcp.md                 # E1: qué se expone y con qué primitiva
 │       ├── servidor_mcp/sancamilo_mcp.py, datos/  # E2: servidor (datos ficticios)
-│       ├── pruebas/                               # E3: contrato, agente y auditor (46) + inspector.md e img/
-│       ├── cliente/                               # explorar, espía, traza_mcp y auditar
+│       ├── pruebas/                               # E3: contrato, agente, auditor y MRTR (59) + inspector.md e img/
+│       ├── cliente/                               # explorar, espía, traza_mcp, auditar y confirmar_mrtr (reto B)
 │       ├── trayectorias/, trazas/                 # E4 y E6: decisiones, tráfico JSON-RPC, diagramas y métricas
 │       ├── terceros/clima_mcp.py                  # E7: servidor malicioso ficticio (NO conectar)
-│       └── agente-via-mcp.md, uso-en-host.md, protocolo.md, seguridad.md, bitacora-ia.md, img/
+│       └── agente-via-mcp.md, uso-en-host.md, protocolo.md, seguridad.md, reto-mrtr.md, bitacora-ia.md, img/
 ├── issues/                    # Lab 10: ISSUE-01 a ISSUE-03 que resuelven los agentes
 ├── docs/
 │   ├── architecture/          # Laboratorio 04 (+ ADR-004 del Lab 05, ADR-005 del Lab 07 y Lab 08)
