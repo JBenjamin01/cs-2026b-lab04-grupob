@@ -1,0 +1,21 @@
+# Lab 11 (E3): pruebas de contrato del servidor MCP y del agente, sin LLM ni red.
+name: mcp
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  contrato-mcp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: pip install "mcp>=2" pytest
+      - name: Pruebas de contrato del servidor MCP
+        run: python -m pytest -q agentes/mcp/pruebas
+      - name: Pruebas del agente (Lab 10)
+        run: python -m pytest -q agentes/pruebas_agente

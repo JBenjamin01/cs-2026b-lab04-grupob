@@ -1,0 +1,26 @@
+Servidor: sancamilo | protocolo 2026-07-28
+
+HERRAMIENTAS (las elige el modelo):
+  - buscar_producto(texto, mercado, puesto) [solo lectura]
+  - pedidos_por_puesto(puesto, estado) [solo lectura]
+  - liquidacion_por_puesto(inicio, fin, mercado) [solo lectura]
+  - ejecutar_pruebas() [solo lectura]
+  - registrar_pedido_borrador(cliente, celular, lineas, entrega, distrito, mercado) [ESCRITURA]
+
+RECURSOS (los elige la aplicación):
+  - sancamilo://puestos  Catálogo de puestos
+  - sancamilo://pedidos/estados  Estados del pedido
+  - sancamilo://mercados/{codigo}  Reglas de un mercado (plantilla)
+  - sancamilo://adr/{numero}  Decisión de arquitectura (ADR) (plantilla)
+
+PROMPTS (los elige el usuario):
+  - oferta_del_dia(puesto)
+  - criterios_aceptacion(historia)
+
+PRUEBAS DE USO:
+  buscar_producto(papa) → {"result": [{"producto": "Papa blanca", "puesto": "27", "nombre_puesto": "Tubérculos Don Lucho", "precio": 2.2, "unidad": "kg", "stock": 60.0}, {"prod …
+  liquidacion_por_puesto → {"inicio": "2026-11-16", "fin": "2026-11-22", "mercado": "SAN_CAMILO", "tasa_comision": 0.05, "pedidos_contados": 4, "puestos": {"Frutas Doña Rosa": { …
+  pedidos_por_puesto(ENVIADO) → is_error = True | Error executing tool pedidos_por_puesto: Estado desconocido 'ENVIADO'. Valores válidos: PENDIENTE, R
+  read_resource(adr/006) → # ADR-006: Las reglas de cada mercado se guardan como datos, no como código
+  read_resource(adr/../../.env) → rechazado: MCPError: Unknown resource: sancamilo://adr/../../.env
+  get_prompt(oferta_del_dia) → Redacta la oferta del día del puesto 12 de San Camilo en Línea para Wh …

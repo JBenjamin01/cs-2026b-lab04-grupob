@@ -1,0 +1,58 @@
+{
+ "_nota": "Datos FICTICIOS para el servidor MCP del Lab 11. Nombres y celulares inventados; no corresponden a personas reales.",
+ "puestos": [
+  {"numero": "12", "mercado": "SAN_CAMILO", "nombre": "Frutas Doña Rosa", "titular": "Rosa H.", "celular": "900000012", "rubro": "frutas"},
+  {"numero": "27", "mercado": "SAN_CAMILO", "nombre": "Tubérculos Don Lucho", "titular": "Luciano R.", "celular": "900000027", "rubro": "tubérculos"},
+  {"numero": "33", "mercado": "SAN_CAMILO", "nombre": "Lácteos La Campiña", "titular": "Gladys T.", "celular": "900000033", "rubro": "lácteos"},
+  {"numero": "41", "mercado": "SAN_CAMILO", "nombre": "Verduras Mamá Juana", "titular": "Juana C.", "celular": "900000041", "rubro": "verduras"},
+  {"numero": "105", "mercado": "ALTIPLANO", "nombre": "Abarrotes Altiplano", "titular": "Elías Q.", "celular": "900000105", "rubro": "abarrotes"}
+ ],
+ "productos": [
+  {"puesto": "12", "nombre": "Palta fuerte", "precio": "9.00", "unidad": "kg", "stock": "15", "disponible": true},
+  {"puesto": "12", "nombre": "Plátano de isla", "precio": "4.50", "unidad": "kg", "stock": "25", "disponible": true},
+  {"puesto": "12", "nombre": "Limón", "precio": "6.00", "unidad": "kg", "stock": "8", "disponible": false},
+  {"puesto": "27", "nombre": "Papa amarilla", "precio": "3.50", "unidad": "kg", "stock": "0", "disponible": true},
+  {"puesto": "27", "nombre": "Papa blanca", "precio": "2.20", "unidad": "kg", "stock": "60", "disponible": true},
+  {"puesto": "33", "nombre": "Queso paria", "precio": "22.00", "unidad": "kg", "stock": "6", "disponible": true},
+  {"puesto": "33", "nombre": "Queso fresco", "precio": "18.00", "unidad": "kg", "stock": "0", "disponible": true},
+  {"puesto": "33", "nombre": "Leche fresca", "precio": "4.20", "unidad": "litro", "stock": "30", "disponible": true},
+  {"puesto": "41", "nombre": "Papa amarilla", "precio": "3.80", "unidad": "kg", "stock": "40", "disponible": true},
+  {"puesto": "41", "nombre": "Rocoto", "precio": "7.00", "unidad": "kg", "stock": "10", "disponible": true},
+  {"puesto": "41", "nombre": "Cebolla roja", "precio": "2.80", "unidad": "kg", "stock": "50", "disponible": true},
+  {"puesto": "41", "nombre": "Choclo", "precio": "1.50", "unidad": "unidad", "stock": "80", "disponible": true},
+  {"puesto": "105", "nombre": "Chuño", "precio": "12.00", "unidad": "kg", "stock": "20", "disponible": true},
+  {"puesto": "105", "nombre": "Papa amarilla", "precio": "3.20", "unidad": "kg", "stock": "30", "disponible": true}
+ ],
+ "pedidos": [
+  {"codigo": "P-1001", "fecha": "2026-11-16", "mercado": "SAN_CAMILO", "cliente": "Lucía T.", "entrega": "RECOJO_MERCADO", "distrito": null, "estado": "ENTREGADO",
+   "subpedidos": [
+    {"puesto": "12", "estado": "ENTREGADO", "lineas": [["Palta fuerte", "2"], ["Plátano de isla", "1"]]},
+    {"puesto": "41", "estado": "ENTREGADO", "lineas": [["Rocoto", "0.5"]]}]},
+  {"codigo": "P-1002", "fecha": "2026-11-17", "mercado": "SAN_CAMILO", "cliente": "Marco S.", "entrega": "DELIVERY", "distrito": "Yanahuara", "estado": "PAGADO",
+   "subpedidos": [
+    {"puesto": "27", "estado": "RECIBIDO", "lineas": [["Papa blanca", "5"]]},
+    {"puesto": "33", "estado": "LISTO", "lineas": [["Queso paria", "0.5"]]}]},
+  {"codigo": "P-1003", "fecha": "2026-11-18", "mercado": "SAN_CAMILO", "cliente": "Ana C.", "entrega": "RECOJO_MERCADO", "distrito": null, "estado": "CANCELADO",
+   "subpedidos": [
+    {"puesto": "12", "estado": "ANULADO", "lineas": [["Palta fuerte", "1"]]}]},
+  {"codigo": "P-1004", "fecha": "2026-11-19", "mercado": "SAN_CAMILO", "cliente": "Jorge A.", "entrega": "DELIVERY", "distrito": "Cayma", "estado": "PREPARADO",
+   "subpedidos": [
+    {"puesto": "12", "estado": "LISTO", "lineas": [["Plátano de isla", "3"]]},
+    {"puesto": "41", "estado": "RECHAZADO", "motivo": "cebolla sin calidad para despacho", "lineas": [["Cebolla roja", "2"]]},
+    {"puesto": "33", "estado": "LISTO", "lineas": [["Leche fresca", "2"]]}]},
+  {"codigo": "P-1005", "fecha": "2026-11-20", "mercado": "SAN_CAMILO", "cliente": "Rosa M.", "entrega": "RECOJO_MERCADO", "distrito": null, "estado": "PENDIENTE_PAGO",
+   "subpedidos": [
+    {"puesto": "41", "estado": "PENDIENTE", "lineas": [["Choclo", "6"], ["Papa amarilla", "1"]]}]},
+  {"codigo": "P-1006", "fecha": "2026-11-21", "mercado": "SAN_CAMILO", "cliente": "Luis C.", "entrega": "DELIVERY", "distrito": "Cercado", "estado": "ENTREGADO",
+   "subpedidos": [
+    {"puesto": "12", "estado": "ENTREGADO", "lineas": [["Palta fuerte", "1.5"]]},
+    {"puesto": "27", "estado": "ENTREGADO", "lineas": [["Papa blanca", "3"]]}]},
+  {"codigo": "P-1007", "fecha": "2026-11-22", "mercado": "ALTIPLANO", "cliente": "Elena H.", "entrega": "RECOJO_MERCADO", "distrito": null, "estado": "ENTREGADO",
+   "subpedidos": [
+    {"puesto": "105", "estado": "ENTREGADO", "lineas": [["Chuño", "2"]]}]},
+  {"codigo": "P-1008", "fecha": "2026-11-23", "mercado": "SAN_CAMILO", "cliente": "Pedro V.", "entrega": "RECOJO_MERCADO", "distrito": null, "estado": "PAGADO",
+   "subpedidos": [
+    {"puesto": "12", "estado": "RECIBIDO", "lineas": [["Palta fuerte", "1"]]},
+    {"puesto": "33", "estado": "RECIBIDO", "lineas": [["Queso paria", "1"]]}]}
+ ]
+}
