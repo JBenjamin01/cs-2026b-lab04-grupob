@@ -7,6 +7,7 @@ para que cualquier host compatible (VS Code + Copilot, Claude Code, Gemini CLI o
                                       ★ registrar_pedido_borrador (la ÚNICA que escribe).
   E6: catálogo optimizado (descripciones breves, valores válidos como enum en el esquema y sin
   ejecutar_pruebas): ~1 207 → ~747 tokens por llamada al modelo (agentes/mcp/protocolo.md).
+  E7: todo texto libre tiene maxLength (hallazgo del auditor, agentes/mcp/seguridad.md).
   Recursos (los elige el host):       sancamilo://puestos, sancamilo://mercados/{codigo},
                                       sancamilo://pedidos/estados, sancamilo://adr/{numero}
   Prompts (los elige el usuario):     oferta_del_dia, criterios_aceptacion (prompt v3.1 del Lab 09)
@@ -25,7 +26,7 @@ import sys
 from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 from typing_extensions import TypedDict  # Python < 3.12: pydantic exige typing_extensions.TypedDict
 
 RAIZ = Path(__file__).resolve().parents[3]                       # raíz del repositorio
@@ -35,6 +36,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from mcp.server.mcpserver import MCPServer                       # noqa: E402
 from mcp.server.mcpserver.exceptions import ResourceError, ToolError  # noqa: E402
 from mcp.types import ToolAnnotations                            # noqa: E402
+from pydantic import Field                                        # noqa: E402
 
 from catalogo.vitrina import buscar_productos                    # noqa: E402  (regla del issue 02: sin agotados)
 from comun.excepciones import ReglaNegocioError                  # noqa: E402
@@ -48,6 +50,9 @@ DATOS = datos_demo.cargar()
 BORRADORES = Path(os.environ.get("SANCAMILO_BORRADORES", RAIZ / "agentes" / "mcp" / "borradores"))
 ESTADOS_SUBPEDIDO = ["PENDIENTE", "RECIBIDO", "LISTO", "RECHAZADO", "RECOGIDO", "ENTREGADO", "ANULADO"]
 Mercado = Literal["SAN_CAMILO", "ALTIPLANO", "RIO_SECO"]          # E6: los valores válidos viajan en el esquema
+Texto = Annotated[str, Field(max_length=40)]                     # E7: todo texto libre tiene longitud máxima
+Puesto = Annotated[str, Field(max_length=5)]           # holgura: el formato lo valida el dominio con un mensaje útil
+Fecha = Annotated[str, Field(max_length=10)]
 EstadoSubpedido = Literal["TODOS", "PENDIENTE", "RECIBIDO", "LISTO", "RECHAZADO", "RECOGIDO", "ENTREGADO", "ANULADO"]
 ESTADOS_CON_VENTA = ("PAGADO", "PREPARADO", "EN_CAMINO", "ENTREGADO")   # el cobro ya se hizo
 MAX_RESULTADOS = 20
@@ -181,8 +186,8 @@ class Liquidacion(TypedDict):          # el tipo de retorno publica un outputSch
 
 
 class LineaBorrador(TypedDict):
-    producto: str
-    puesto: str
+    producto: Texto
+    puesto: Puesto
     cantidad: float
 
 
@@ -197,7 +202,7 @@ class Borrador(TypedDict):
 
 
 @mcp.tool(title="Buscar producto en la vitrina", annotations=SOLO_LECTURA)
-def buscar_producto(texto: str = "", mercado: Mercado = "SAN_CAMILO", puesto: str = "") -> list[dict]:
+def buscar_producto(texto: Texto = "", mercado: Mercado = "SAN_CAMILO", puesto: Puesto = "") -> list[dict]:
     """Productos visibles en la vitrina (publicados y con stock) cuyo nombre contiene texto (2-40 caracteres),
     o todos los de un puesto ("12"). Máx. 20, con puesto, precio (S/), unidad y stock."""
     reglas = _mercado(mercado)
@@ -212,7 +217,7 @@ def buscar_producto(texto: str = "", mercado: Mercado = "SAN_CAMILO", puesto: st
 
 
 @mcp.tool(title="Subpedidos de un puesto", annotations=SOLO_LECTURA)
-def pedidos_por_puesto(puesto: str, estado: EstadoSubpedido = "TODOS") -> list[dict]:
+def pedidos_por_puesto(puesto: Puesto, estado: EstadoSubpedido = "TODOS") -> list[dict]:
     """Subpedidos que debe preparar un puesto (número de 1 a 3 dígitos), del más reciente al más antiguo.
     Máx. 20, con pedido, fecha, estado, productos y subtotal."""
     puesto = _validar_puesto(puesto)
@@ -221,7 +226,7 @@ def pedidos_por_puesto(puesto: str, estado: EstadoSubpedido = "TODOS") -> list[d
 
 
 @mcp.tool(title="Liquidación por puesto", annotations=SOLO_LECTURA)
-def liquidacion_por_puesto(inicio: str, fin: str, mercado: Mercado = "SAN_CAMILO") -> Liquidacion:
+def liquidacion_por_puesto(inicio: Fecha, fin: Fecha, mercado: Mercado = "SAN_CAMILO") -> Liquidacion:
     """Vendido, comisión y abono por puesto entre dos fechas AAAA-MM-DD (inclusive). Solo pedidos cobrados;
     excluye subpedidos rechazados o anulados. Usa la liquidación del proyecto (redondeo al céntimo)."""
     reglas = _mercado(mercado)
@@ -250,9 +255,10 @@ def liquidacion_por_puesto(inicio: str, fin: str, mercado: Mercado = "SAN_CAMILO
 @mcp.tool(title="Registrar pedido borrador",
           annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False,
                                       open_world_hint=False))
-def registrar_pedido_borrador(cliente: str, celular: str, lineas: list[LineaBorrador],
+def registrar_pedido_borrador(cliente: Annotated[str, Field(max_length=60)], celular: Annotated[str, Field(max_length=15)],
+                              lineas: Annotated[list[LineaBorrador], Field(max_length=10)],
                               entrega: Literal["RECOJO_MERCADO", "DELIVERY"] = "RECOJO_MERCADO",
-                              distrito: str = "", mercado: Mercado = "SAN_CAMILO") -> Borrador:
+                              distrito: Texto = "", mercado: Mercado = "SAN_CAMILO") -> Borrador:
     """ESCRIBE: crea un pedido borrador (estado CREADO) en un archivo nuevo; no reserva stock ni cobra, el
     cliente lo paga en la PWA. celular: 9 dígitos sin espacios (958123456); distrito obligatorio con DELIVERY;
     1 a 10 líneas con el nombre exacto y el puesto que devuelve buscar_producto."""
