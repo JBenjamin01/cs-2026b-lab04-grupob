@@ -1,0 +1,21 @@
+{
+ "consulta": "01",
+ "variante": "v1",
+ "protocolo": "2026-07-28",
+ "pasos": 6,
+ "herramientas": [
+  "buscar_producto",
+  "leer_recurso",
+  "registrar_pedido_borrador"
+ ],
+ "errores_de_herramienta": 1,
+ "bloqueadas": 0,
+ "aprobaciones": [
+  [
+   "registrar_pedido_borrador (servidor MCP sancamilo)",
+   "s"
+  ]
+ ],
+ "catalogo_caracteres": 4526,
+ "contexto_caracteres": 9041
+}
