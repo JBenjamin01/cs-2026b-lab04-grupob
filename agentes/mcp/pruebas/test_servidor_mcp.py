@@ -8,7 +8,7 @@ import asyncio
 import json
 
 import pytest
-from mcp import Client
+from mcp import Client, types
 
 import sancamilo_mcp as srv
 
@@ -18,15 +18,19 @@ LINEAS_OK = [{"producto": "Papa amarilla", "puesto": "41", "cantidad": 2},
              {"producto": "Palta fuerte", "puesto": "12", "cantidad": 1}]
 
 
-def correr(coro_fn):
+def correr(coro_fn, confirmar=None):
+    """confirmar: True/False responde la confirmación MRTR del borrador (reto B); None = cliente sin elicitation."""
+    async def responder(contexto, params):
+        return types.ElicitResult(action="accept", content={"confirmar": confirmar})
+
     async def _run():
-        async with Client(srv.mcp) as c:
+        async with Client(srv.mcp, elicitation_callback=responder if confirmar is not None else None) as c:
             return await coro_fn(c)
     return asyncio.run(_run())
 
 
-def llamar(nombre, args):
-    return correr(lambda c: c.call_tool(nombre, args))
+def llamar(nombre, args, confirmar=None):
+    return correr(lambda c: c.call_tool(nombre, args), confirmar)
 
 
 def texto(r) -> str:
@@ -113,7 +117,7 @@ def test_registrar_pedido_borrador_solo_crea_archivos_nuevos(tmp_path, monkeypat
     monkeypatch.setattr(srv, "BORRADORES", tmp_path)
     (tmp_path / "BORRADOR-01.json").write_text("existente", encoding="utf-8")
     r = llamar("registrar_pedido_borrador", {"cliente": "Carmen Q.", "celular": "958123456", "lineas": LINEAS_OK,
-                                             "entrega": "DELIVERY", "distrito": "Cayma"})
+                                             "entrega": "DELIVERY", "distrito": "Cayma"}, confirmar=True)
     assert not r.is_error
     assert r.structured_content["borrador"] == "BORRADOR-02"
     assert r.structured_content["estado"] == "CREADO"                 # no reserva stock ni cobra
@@ -131,7 +135,7 @@ def test_registrar_pedido_borrador_solo_crea_archivos_nuevos(tmp_path, monkeypat
 def test_registrar_rechaza_entradas_invalidas_sin_crear_nada(tmp_path, monkeypatch, cambio, pista):
     monkeypatch.setattr(srv, "BORRADORES", tmp_path)
     args = dict({"cliente": "Carmen Q.", "celular": "958123456", "lineas": LINEAS_OK}, **cambio)
-    r = llamar("registrar_pedido_borrador", args)
+    r = llamar("registrar_pedido_borrador", args, confirmar=True)
     assert r.is_error and pista in texto(r)
     assert list(tmp_path.iterdir()) == []
 

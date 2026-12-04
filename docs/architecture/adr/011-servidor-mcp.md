@@ -23,7 +23,7 @@ cada uno: con 3 consumidores y 1 fuente serían 3 integraciones a medida (N × M
 2. **Function calling dentro del agente** (lo del Lab 10): simple y sin procesos extra, pero las herramientas
    quedan atadas a ese agente; Copilot o Claude Code no las ven, y habría que copiarlas.
 3. **Servidor MCP remoto por Streamable HTTP:** permite compartirlo entre equipos, pero exige autenticación
-   (OAuth 2.1), un despliegue y exponer datos en la red. Queda para el reto A.
+   (OAuth 2.1), un despliegue y exponer datos en la red. No se hizo (reto A).
 4. **Servidor MCP local por stdio, mínimo y auditado:** elegida.
 
 ## Decisión
@@ -48,12 +48,16 @@ cada uno: con 3 consumidores y 1 fuente serían 3 integraciones a medida (N × M
   humana de la escritura en el host y en la política del agente; datos ficticios y ninguna clave en el código
   ni en la configuración de los hosts; servidores de terceros auditados antes de conectarlos
   (`cliente/auditar.py`, con 2 reglas nuevas del grupo).
+- **Confirmación en el servidor (reto B, agregado el 01/12):** `registrar_pedido_borrador` responde primero
+  `input_required` (MRTR, 2026-07-28) con el resumen del borrador y solo escribe cuando el cliente reintenta con
+  la confirmación del usuario y el `requestState` sellado. Un cliente sin la capacidad `elicitation` no puede
+  escribir (`agentes/mcp/reto-mrtr.md`).
 
 ## Consecuencias
 
 - (+) Un solo servidor sirve al agente del Lab 10 (sin cambiar su núcleo, contrato ni política: solo un
   adaptador), a MCP Inspector y a los hosts del IDE (`.mcp.json`, `.vscode/mcp.json`).
-- (+) 46 pruebas de contrato sin LLM ni red fijan el catálogo, la única escritura, los errores y los recursos.
+- (+) 46 pruebas de contrato sin LLM ni red (59 con las del reto B) fijan el catálogo, la única escritura, los errores y los recursos.
 - (+) El tráfico JSON-RPC real se captura con el espía y genera solo el diagrama de secuencia y las métricas.
 - (+) Optimizar el catálogo redujo su costo de ~1 207 a ~747 tokens (−38 %) sin que el agente eligiera peor.
 - (−) El arranque del servidor cuesta ~0,75 s (`server/discover`) cada vez que un host lo lanza.
@@ -61,3 +65,5 @@ cada uno: con 3 consumidores y 1 fuente serían 3 integraciones a medida (N × M
 - (−) Los límites de longitud agregaron ~47 tokens al catálogo (794 de 800): la seguridad también ocupa contexto.
 - (−) Las anotaciones son pistas: nuestra política solo deriva permisos de las de **nuestro** servidor.
 - (−) El auditor por patrones no detecta una instrucción parafraseada; se combina con revisión humana.
+- (+) Reto B: la confirmación ya no depende del diálogo de permisos de cada host; no se puede reutilizar ni falsificar.
+- (−) Reto B: cada escritura cuesta 2 `tools/call`, y los hosts sin `elicitation` ya no pueden crear borradores.

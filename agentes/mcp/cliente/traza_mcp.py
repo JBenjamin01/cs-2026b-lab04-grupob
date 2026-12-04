@@ -60,6 +60,8 @@ def tokens_por_herramienta(tools: list[dict]) -> dict[str, int]:
 def detalle(par: dict) -> str:
     p = par["peticion"]["msg"].get("params", {})
     if par["metodo"] == "tools/call":
+        if "inputResponses" in p or "requestState" in p:             # reto B: segunda vuelta de un MRTR
+            return f"{p.get('name', '')} (reintento con inputResponses + requestState)"
         return p.get("name", "")
     if par["metodo"] == "resources/read":
         return p.get("uri", "").replace("sancamilo://", "")
@@ -74,7 +76,11 @@ def es_error(par: dict) -> str:
 
 
 # ------------------------------------ diagrama ------------------------------------
-def a_mermaid(eventos: list[dict], cliente: str = "Agente Lab 10 (host + cliente MCP)", aprobado: bool = False) -> str:
+def a_mermaid(eventos: list[dict], cliente: str = "", aprobado: bool = False) -> str:
+    if not cliente:                                                 # el nombre sale del clientInfo de la traza
+        meta = next((e["msg"].get("params", {}).get("_meta", {}) for e in eventos if e["dir"] == "host→servidor"), {})
+        nombre = meta.get("io.modelcontextprotocol/clientInfo", {}).get("name", "")
+        cliente = "Agente Lab 10 (host + cliente MCP)" if nombre == "agente-lab10" else f"Host: {nombre or 'cliente'} (cliente MCP)"
     l = ["sequenceDiagram", "    autonumber", f"    participant H as {cliente}", "    participant S as Servidor sancamilo (stdio)"]
     escritura = {t["name"] for t in definiciones(eventos) if not t.get("annotations", {}).get("readOnlyHint")}
     for par in emparejar(eventos):
@@ -84,6 +90,13 @@ def a_mermaid(eventos: list[dict], cliente: str = "Agente Lab 10 (host + cliente
         l.append(f"    H->>S: {par['metodo']}{' ' + d if d else ''}")
         err = es_error(par)
         b = par["respuesta"]["bytes"]
+        resultado = par["respuesta"]["msg"].get("result", {})
+        if resultado.get("resultType") == "input_required":           # reto B: el servidor pide algo al usuario
+            for pedido in resultado.get("inputRequests", {}).values():
+                pregunta = pedido.get("params", {}).get("message", "")[:60].replace(";", ",")
+                l.append(f"    S-->>H: input_required: {pedido.get('method')} ({par['latencia_ms']} ms)")
+                l.append(f"    Note over H,S: el host muestra la pregunta y el usuario responde: «{pregunta[:42]}…»")
+            continue
         if err:
             texto = par["respuesta"]["msg"].get("result", {}).get("content", [{}])[0].get("text", "error")
             corto = texto.replace("Error executing tool ", "").split(".")[0][:55].replace(";", ",")

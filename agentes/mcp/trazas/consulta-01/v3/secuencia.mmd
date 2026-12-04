@@ -1,0 +1,21 @@
+sequenceDiagram
+    autonumber
+    participant H as Agente Lab 10 (host + cliente MCP)
+    participant S as Servidor sancamilo (stdio)
+    H->>S: server/discover
+    S-->>H: OK 585 B (923.4 ms)
+    Note over H,S: sin initialize ni sesión: cada petición lleva su versión en _meta
+    H->>S: tools/list
+    S-->>H: OK 5129 B (1.7 ms)
+    H->>S: resources/read mercados/SAN_CAMILO
+    S-->>H: OK 715 B (2.6 ms)
+    H->>S: tools/call buscar_producto
+    S-->>H: OK 522 B (2.0 ms)
+    H->>S: tools/call buscar_producto
+    S-->>H: OK 514 B (1.8 ms)
+    Note over H: herramienta de ESCRITURA: la política pidió aprobación humana (s)
+    H->>S: tools/call registrar_pedido_borrador
+    S-->>H: input_required: elicitation/create (2.8 ms)
+    Note over H,S: el host muestra la pregunta y el usuario responde: «¿Crear el pedido borrador de Carmen Q. (95…»
+    H->>S: tools/call registrar_pedido_borrador (reintento con inputResponses + requestState)
+    S-->>H: OK 1072 B (3.8 ms)

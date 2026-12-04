@@ -9,7 +9,8 @@ Uso (desde agentes/):
   python analista_mcp.py 01                      # decisiones y aprobaciones grabadas (reproducible, sin clave)
   python analista_mcp.py 01 --humano             # un integrante aprueba la escritura en la consola (s/n)
   python analista_mcp.py 01 --interactivo        # sin clave de API: copiar y pegar con su asistente
-  python analista_mcp.py 01 --variante v1        # catálogo de E4 (por defecto v2: catálogo optimizado de E6)
+  python analista_mcp.py 01 --variante v1        # catálogo de E4 (v2: catálogo optimizado de E6)
+  python analista_mcp.py 01                      # por defecto v3 (reto B): el servidor además pide confirmación (MRTR)
 """
 import argparse, json, pathlib, shutil, sys
 
@@ -63,6 +64,29 @@ def consola_de_aprobacion(tray: pathlib.Path, humano: bool, registro: list) -> A
     return AprobacionConsola(entrada=entrada, salida=salida)
 
 
+def confirmador(tray: pathlib.Path, humano: bool, registro: list):
+    """Reto B: responde la confirmación MRTR que el servidor pide antes de escribir (input_required).
+    En vivo con --humano; si no, con las respuestas grabadas en confirmaciones.json. Sin ninguna de las dos, el
+    cliente no declara elicitation y el servidor se niega a escribir."""
+    archivo = tray / "confirmaciones.json"
+    if not humano and not archivo.exists():
+        return None
+    grabadas = None if humano else iter(json.loads(archivo.read_text(encoding="utf-8")))
+
+    def confirmar(mensaje: str) -> bool:
+        print(f"\n=== EL SERVIDOR PIDE CONFIRMACIÓN (input_required) ===\n{mensaje}"); registro.append(
+            f"\n=== EL SERVIDOR PIDE CONFIRMACIÓN (input_required) ===\n{mensaje}")
+        for _ in range(5):
+            r = (input("¿Confirma? [s/n]: ") if humano else next(grabadas)).strip().lower()
+            if not humano:
+                print(f"¿Confirma? [s/n]: {r}")
+            registro.append(f"¿Confirma? [s/n]: {r}")
+            if r in ("s", "n"):
+                return r == "s"
+        return False
+    return confirmar
+
+
 def resumir(consulta, variante, h, agente, consola) -> dict:
     acciones = [e for e in agente.eventos if e["tipo"] == "accion"]
     return {
@@ -87,7 +111,8 @@ def ejecutar(consulta: str, variante: str, humano: bool, interactivo: bool) -> d
     consola_txt: list[str] = []
     consola = consola_de_aprobacion(tray, humano, consola_txt)
 
-    h = HerramientasMCP(servidor(trazas / "mcp_trafico.jsonl", borradores))
+    h = HerramientasMCP(servidor(trazas / "mcp_trafico.jsonl", borradores),
+                        confirmar=confirmador(tray, humano, consola_txt))
     try:
         politica = Politica(herramientas_permitidas=set(h.catalogo()), max_pasos=8,
                             requieren_aprobacion=h.herramientas_de_escritura())
@@ -114,7 +139,7 @@ def ejecutar(consulta: str, variante: str, humano: bool, interactivo: bool) -> d
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("consulta", choices=sorted(CONSULTAS))
-    ap.add_argument("--variante", default="v2", help="v1 = catálogo de E4; v2 = catálogo optimizado de E6")
+    ap.add_argument("--variante", default="v3", help="v1 = catálogo de E4; v2 = optimizado (E6); v3 = con MRTR (reto B)")
     ap.add_argument("--humano", action="store_true", help="aprobar la escritura en la consola (s/n)")
     ap.add_argument("--interactivo", action="store_true", help="ModeloInteractivo: copiar y pegar con su asistente")
     a = ap.parse_args()

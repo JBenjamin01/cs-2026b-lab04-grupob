@@ -7,6 +7,9 @@ v2). Así el núcleo, el contrato y la política NO cambian: solo cambia de dón
 El núcleo es síncrono y el cliente MCP es asíncrono: el cliente vive en un hilo con su propio bucle de
 eventos y una sola tarea, que atiende las peticiones de una cola (anyio exige entrar y salir del cliente en
 la misma tarea).
+
+Reto B (MRTR): si se pasa `confirmar(mensaje) -> bool`, el cliente declara la capacidad elicitation y responde
+las preguntas que el servidor devuelve como input_required (por ejemplo, confirmar un pedido borrador).
 """
 from __future__ import annotations
 
@@ -18,8 +21,8 @@ from mcp import Client
 
 
 class HerramientasMCP:
-    def __init__(self, servidor, exponer_recursos: bool = True, cliente: str = "agente-lab10"):
-        self._servidor, self._exponer_recursos = servidor, exponer_recursos
+    def __init__(self, servidor, exponer_recursos: bool = True, cliente: str = "agente-lab10", confirmar=None):
+        self._servidor, self._exponer_recursos, self._confirmar = servidor, exponer_recursos, confirmar
         self._nombre_cliente = cliente
         self._tools: dict = {}
         self._cola: asyncio.Queue | None = None
@@ -34,10 +37,15 @@ class HerramientasMCP:
 
     # ---------------- conexión (una sola tarea dueña del cliente) ----------------
     async def _servir(self) -> None:
-        from mcp.types import Implementation
+        from mcp.types import ElicitResult, Implementation
         self._cola = asyncio.Queue()
+
+        async def responder(contexto, params):            # reto B: el humano responde la pregunta del servidor
+            ok = self._confirmar(params.message)
+            return ElicitResult(action="accept", content={"confirmar": bool(ok)})
         try:
-            async with Client(self._servidor, client_info=Implementation(name=self._nombre_cliente, version="1.1")) as c:
+            async with Client(self._servidor, client_info=Implementation(name=self._nombre_cliente, version="1.1"),
+                              elicitation_callback=responder if self._confirmar else None) as c:
                 self.protocolo = c.protocol_version
                 self._listo.set()
                 while True:
