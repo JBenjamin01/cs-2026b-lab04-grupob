@@ -1,0 +1,29 @@
+{
+ "borrador": "BORRADOR-01",
+ "estado": "CREADO",
+ "subtotal": 16.6,
+ "costo_envio": 8.0,
+ "total": 24.6,
+ "lineas": [
+  {
+   "producto": "Papa amarilla",
+   "puesto": "41",
+   "cantidad": 2.0,
+   "subtotal": 7.6
+  },
+  {
+   "producto": "Palta fuerte",
+   "puesto": "12",
+   "cantidad": 1.0,
+   "subtotal": 9.0
+  }
+ ],
+ "aviso": "Borrador sin reserva de stock ni cobro: el cliente lo confirma y paga en la PWA.",
+ "cliente": "Carmen Q.",
+ "celular": "958123456",
+ "entrega": "DELIVERY",
+ "distrito": "Cayma",
+ "mercado": "SAN_CAMILO",
+ "creado": "2026-12-01T12:10:24",
+ "origen": "MCP"
+}

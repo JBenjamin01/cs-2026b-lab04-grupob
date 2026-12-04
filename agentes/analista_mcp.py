@@ -9,7 +9,7 @@ Uso (desde agentes/):
   python analista_mcp.py 01                      # decisiones y aprobaciones grabadas (reproducible, sin clave)
   python analista_mcp.py 01 --humano             # un integrante aprueba la escritura en la consola (s/n)
   python analista_mcp.py 01 --interactivo        # sin clave de API: copiar y pegar con su asistente
-  python analista_mcp.py 01 --variante v1        # carpeta de trayectorias y trazas (v1 = catálogo de E4)
+  python analista_mcp.py 01 --variante v1        # catálogo de E4 (por defecto v2: catálogo optimizado de E6)
 """
 import argparse, json, pathlib, shutil, sys
 
@@ -114,7 +114,7 @@ def ejecutar(consulta: str, variante: str, humano: bool, interactivo: bool) -> d
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("consulta", choices=sorted(CONSULTAS))
-    ap.add_argument("--variante", default="v1", help="v1 = catálogo de E4")
+    ap.add_argument("--variante", default="v2", help="v1 = catálogo de E4; v2 = catálogo optimizado de E6")
     ap.add_argument("--humano", action="store_true", help="aprobar la escritura en la consola (s/n)")
     ap.add_argument("--interactivo", action="store_true", help="ModeloInteractivo: copiar y pegar con su asistente")
     a = ap.parse_args()

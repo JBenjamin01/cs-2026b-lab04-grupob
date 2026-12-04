@@ -1,10 +1,12 @@
-"""Servidor MCP de San Camilo en Línea (Lab 11, E2).
+"""Servidor MCP de San Camilo en Línea (Lab 11, E2; catálogo optimizado en E6).
 
 Expone el proyecto una sola vez, mediante el protocolo MCP (especificación 2026-07-28, SDK oficial `mcp` v2),
 para que cualquier host compatible (VS Code + Copilot, Claude Code, Gemini CLI o el agente del Lab 10) lo use.
 
-  Herramientas (las elige el modelo): buscar_producto, pedidos_por_puesto, liquidacion_por_puesto,
-                                      ejecutar_pruebas y ★ registrar_pedido_borrador (la ÚNICA que escribe).
+  Herramientas (las elige el modelo): buscar_producto, pedidos_por_puesto, liquidacion_por_puesto y
+                                      ★ registrar_pedido_borrador (la ÚNICA que escribe).
+  E6: catálogo optimizado (descripciones breves, valores válidos como enum en el esquema y sin
+  ejecutar_pruebas): ~1 207 → ~747 tokens por llamada al modelo (agentes/mcp/protocolo.md).
   Recursos (los elige el host):       sancamilo://puestos, sancamilo://mercados/{codigo},
                                       sancamilo://pedidos/estados, sancamilo://adr/{numero}
   Prompts (los elige el usuario):     oferta_del_dia, criterios_aceptacion (prompt v3.1 del Lab 09)
@@ -19,12 +21,12 @@ from __future__ import annotations
 import json
 import os
 import re
-import subprocess
 import sys
 from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
-from typing import TypedDict
+from typing import Literal
+from typing_extensions import TypedDict  # Python < 3.12: pydantic exige typing_extensions.TypedDict
 
 RAIZ = Path(__file__).resolve().parents[3]                       # raíz del repositorio
 sys.path.insert(0, str(RAIZ / "src"))
@@ -45,6 +47,8 @@ import datos_demo                                                # noqa: E402
 DATOS = datos_demo.cargar()
 BORRADORES = Path(os.environ.get("SANCAMILO_BORRADORES", RAIZ / "agentes" / "mcp" / "borradores"))
 ESTADOS_SUBPEDIDO = ["PENDIENTE", "RECIBIDO", "LISTO", "RECHAZADO", "RECOGIDO", "ENTREGADO", "ANULADO"]
+Mercado = Literal["SAN_CAMILO", "ALTIPLANO", "RIO_SECO"]          # E6: los valores válidos viajan en el esquema
+EstadoSubpedido = Literal["TODOS", "PENDIENTE", "RECIBIDO", "LISTO", "RECHAZADO", "RECOGIDO", "ENTREGADO", "ANULADO"]
 ESTADOS_CON_VENTA = ("PAGADO", "PREPARADO", "EN_CAMINO", "ENTREGADO")   # el cobro ya se hizo
 MAX_RESULTADOS = 20
 SOLO_LECTURA = ToolAnnotations(read_only_hint=True, open_world_hint=False)
@@ -176,6 +180,12 @@ class Liquidacion(TypedDict):          # el tipo de retorno publica un outputSch
     comision_total: float
 
 
+class LineaBorrador(TypedDict):
+    producto: str
+    puesto: str
+    cantidad: float
+
+
 class Borrador(TypedDict):
     borrador: str
     estado: str
@@ -187,16 +197,9 @@ class Borrador(TypedDict):
 
 
 @mcp.tool(title="Buscar producto en la vitrina", annotations=SOLO_LECTURA)
-def buscar_producto(texto: str = "", mercado: str = "SAN_CAMILO", puesto: str = "") -> list[dict]:
-    """Busca productos por parte de su nombre en la vitrina de un mercado de San Camilo en Línea. Sirve para
-    saber qué puestos venden un producto, a qué precio y cuánto stock tienen antes de armar un pedido.
-    Solo devuelve productos publicados y con stock mayor que cero (los agotados no aparecen, regla del issue 02).
-    Parámetros: texto es parte del nombre del producto, sin distinguir mayúsculas (por ejemplo "papa" o
-    "palta"), con 2 a 40 caracteres; mercado es el código del mercado: SAN_CAMILO (por defecto), ALTIPLANO o
-    RIO_SECO; puesto es opcional, el número del puesto (por ejemplo "12") para ver solo sus productos; si se
-    indica puesto, texto puede ir vacío. Devuelve una lista de como máximo 20 productos con producto, puesto,
-    nombre_puesto, precio en soles, unidad de medida y stock disponible. Si no hay coincidencias devuelve una
-    lista vacía."""
+def buscar_producto(texto: str = "", mercado: Mercado = "SAN_CAMILO", puesto: str = "") -> list[dict]:
+    """Productos visibles en la vitrina (publicados y con stock) cuyo nombre contiene texto (2-40 caracteres),
+    o todos los de un puesto ("12"). Máx. 20, con puesto, precio (S/), unidad y stock."""
     reglas = _mercado(mercado)
     texto, puesto = texto.strip(), puesto.strip()
     if not texto and not puesto:
@@ -209,27 +212,18 @@ def buscar_producto(texto: str = "", mercado: str = "SAN_CAMILO", puesto: str = 
 
 
 @mcp.tool(title="Subpedidos de un puesto", annotations=SOLO_LECTURA)
-def pedidos_por_puesto(puesto: str, estado: str = "") -> list[dict]:
-    """Lista los subpedidos que debe preparar un puesto del mercado (la parte de cada pedido que le toca a
-    ese puesto), del más reciente al más antiguo. Sirve para que el comerciante sepa qué tiene pendiente.
-    Parámetros: puesto es el número del puesto, de 1 a 3 dígitos (por ejemplo "12"); estado es opcional y
-    filtra por el estado del subpedido: PENDIENTE, RECIBIDO, LISTO, RECHAZADO, RECOGIDO, ENTREGADO o ANULADO
-    (vacío = todos). Devuelve como máximo 20 subpedidos con pedido, fecha, estado, productos y subtotal."""
+def pedidos_por_puesto(puesto: str, estado: EstadoSubpedido = "TODOS") -> list[dict]:
+    """Subpedidos que debe preparar un puesto (número de 1 a 3 dígitos), del más reciente al más antiguo.
+    Máx. 20, con pedido, fecha, estado, productos y subtotal."""
     puesto = _validar_puesto(puesto)
-    estado = estado.strip().upper()
-    if estado and estado not in ESTADOS_SUBPEDIDO:
-        raise ToolError(f"Estado desconocido {estado!r}. Valores válidos: {', '.join(ESTADOS_SUBPEDIDO)}")
+    estado = "" if estado == "TODOS" else estado
     return _subpedidos(puesto, estado)[:MAX_RESULTADOS]
 
 
 @mcp.tool(title="Liquidación por puesto", annotations=SOLO_LECTURA)
-def liquidacion_por_puesto(inicio: str, fin: str, mercado: str = "SAN_CAMILO") -> Liquidacion:
-    """Calcula cuánto vendió cada puesto de un mercado entre dos fechas, la comisión de la plataforma y el
-    monto que se le abona a cada puesto. Usa las mismas funciones de liquidación del proyecto (issues 01 y 03
-    del Lab 10): la comisión se cobra sobre la parte de cada puesto y se redondea al céntimo (ROUND_HALF_UP).
-    Solo cuenta pedidos ya cobrados (PAGADO, PREPARADO, EN_CAMINO o ENTREGADO) y excluye los subpedidos
-    RECHAZADO o ANULADO. Parámetros: inicio y fin son fechas AAAA-MM-DD, inclusive, con inicio <= fin;
-    mercado es SAN_CAMILO (por defecto), ALTIPLANO o RIO_SECO. Devuelve por puesto: vendido, comision y abono."""
+def liquidacion_por_puesto(inicio: str, fin: str, mercado: Mercado = "SAN_CAMILO") -> Liquidacion:
+    """Vendido, comisión y abono por puesto entre dos fechas AAAA-MM-DD (inclusive). Solo pedidos cobrados;
+    excluye subpedidos rechazados o anulados. Usa la liquidación del proyecto (redondeo al céntimo)."""
     reglas = _mercado(mercado)
     a, b = _fecha(inicio), _fecha(fin)
     if a > b:
@@ -253,29 +247,15 @@ def liquidacion_por_puesto(inicio: str, fin: str, mercado: str = "SAN_CAMILO") -
             "puestos": {n: {k: _soles(v) for k, v in f.items()} for n, f in sorted(acumulado.items())}}
 
 
-@mcp.tool(title="Ejecutar pruebas del proyecto", annotations=SOLO_LECTURA)
-def ejecutar_pruebas() -> str:
-    """Ejecuta la suite de pruebas automatizadas del proyecto (pytest sobre la carpeta tests) y devuelve la
-    última línea del resumen, por ejemplo "128 passed, 1 skipped". Sirve para verificar que el código está
-    sano antes de responder. No recibe parámetros y no modifica ningún archivo."""
-    r = subprocess.run([sys.executable, "-m", "pytest", "-q", "--no-header", "-p", "no:cacheprovider", "tests"],
-                       cwd=RAIZ, capture_output=True, text=True, timeout=120)
-    return (r.stdout.strip().splitlines() or ["(sin salida)"])[-1]
-
-
 @mcp.tool(title="Registrar pedido borrador",
           annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False,
                                       open_world_hint=False))
-def registrar_pedido_borrador(cliente: str, celular: str, lineas: list[dict], entrega: str = "RECOJO_MERCADO",
-                              distrito: str = "", mercado: str = "SAN_CAMILO") -> Borrador:
-    """Crea un pedido BORRADOR (estado CREADO) para que el cliente lo revise y lo pague después en la PWA.
-    Es la única herramienta que escribe: crea un archivo nuevo borradores/BORRADOR-NN.json y nunca modifica
-    ni borra nada existente; no reserva stock ni cobra. Parámetros: cliente es el nombre (3 a 60 caracteres);
-    celular son 9 dígitos que empiezan con 9, sin espacios (por ejemplo 958123456); lineas es una lista de 1 a
-    10 objetos {"producto": nombre exacto, "puesto": número, "cantidad": número > 0}; entrega es
-    RECOJO_MERCADO (por defecto) o DELIVERY; distrito es obligatorio si la entrega es DELIVERY; mercado es
-    SAN_CAMILO (por defecto), ALTIPLANO o RIO_SECO. Devuelve el código del borrador, subtotal, costo de envío
-    y total en soles. Use buscar_producto antes para conocer el nombre exacto y el puesto."""
+def registrar_pedido_borrador(cliente: str, celular: str, lineas: list[LineaBorrador],
+                              entrega: Literal["RECOJO_MERCADO", "DELIVERY"] = "RECOJO_MERCADO",
+                              distrito: str = "", mercado: Mercado = "SAN_CAMILO") -> Borrador:
+    """ESCRIBE: crea un pedido borrador (estado CREADO) en un archivo nuevo; no reserva stock ni cobra, el
+    cliente lo paga en la PWA. celular: 9 dígitos sin espacios (958123456); distrito obligatorio con DELIVERY;
+    1 a 10 líneas con el nombre exacto y el puesto que devuelve buscar_producto."""
     reglas = _mercado(mercado)
     cliente = _validar_datos_borrador(cliente, celular, entrega, distrito, lineas)
     pedido = Pedido(Cliente(cliente, celular, distrito or "-"), entrega, distrito or None, mercado=reglas.codigo)
