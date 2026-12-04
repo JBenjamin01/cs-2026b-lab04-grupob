@@ -1,7 +1,8 @@
-# San Camilo en Línea — Laboratorios 04 a 10: arquitectura, diseño UML, C4, patrones, ADD, prompts y agentes
+# San Camilo en Línea — Laboratorios 04 a 11: arquitectura, diseño UML, C4, patrones, ADD, prompts, agentes y MCP
 
 [![fitness-functions](https://github.com/JBenjamin01/cs-2026b-lab04-grupob/actions/workflows/fitness.yml/badge.svg)](https://github.com/JBenjamin01/cs-2026b-lab04-grupob/actions/workflows/fitness.yml)
 [![evaluacion-de-prompts](https://github.com/JBenjamin01/cs-2026b-lab04-grupob/actions/workflows/prompts.yml/badge.svg)](https://github.com/JBenjamin01/cs-2026b-lab04-grupob/actions/workflows/prompts.yml)
+[![mcp](https://github.com/JBenjamin01/cs-2026b-lab04-grupob/actions/workflows/mcp.yml/badge.svg)](https://github.com/JBenjamin01/cs-2026b-lab04-grupob/actions/workflows/mcp.yml)
 
 Construcción de Software · EPIS-UNSA · 2026-B · Grupo B
 
@@ -116,6 +117,8 @@ Resultado de la [matriz de decisión](docs/architecture/matriz-decision.md):
 - [ADR-006: Las reglas de cada mercado se guardan como datos](docs/architecture/adr/006-reglas-por-mercado-como-datos.md) (Lab 08)
 - [ADR-007: Aislamiento entre mercados con RLS](docs/architecture/adr/007-aislamiento-entre-mercados-con-rls.md) (Lab 08)
 - [ADR-008: Pagos resilientes con circuit breaker y outbox](docs/architecture/adr/008-pagos-resilientes-circuit-breaker-y-outbox.md) (Lab 08)
+- [ADR-010: Arquitectura del sistema agéntico para corregir issues](docs/architecture/adr/010-sistema-agentico.md) (Lab 10)
+- [ADR-011: Exposición del sistema mediante un servidor MCP](docs/architecture/adr/011-servidor-mcp.md) (Lab 11)
 
 ## Reflexión sobre el uso de la IA
 
@@ -454,13 +457,72 @@ python agente/traza.py trazas/issue-02/multi       # trayectoria.mmd + trayector
 python agente/metricas.py                          # tabla de métricas + img/metricas.png
 ```
 
+## Servidor MCP (Lab 11)
+
+El proyecto se expone **una sola vez** con el Model Context Protocol (especificación 2026-07-28, SDK oficial
+`mcp` 2.x, transporte stdio) para que lo usen el asistente del IDE, MCP Inspector y el agente del Lab 10 sin
+reescribir las herramientas (N + M en lugar de N × M). Regla de oro: **exponga lo mínimo; describa con
+precisión; valide toda entrada; marque la escritura y pida aprobación humana.** Decisión de arquitectura:
+[ADR-011](docs/architecture/adr/011-servidor-mcp.md).
+
+### Catálogo (`agentes/mcp/servidor_mcp/sancamilo_mcp.py`)
+
+| Primitiva | Nombre | ¿Escribe? | Usa el dominio |
+|-----------|--------|-----------|----------------|
+| Herramienta | `buscar_producto(texto, mercado, puesto)` | No | `catalogo.vitrina` (sin agotados, issue 02) |
+| Herramienta | `pedidos_por_puesto(puesto, estado)` | No | `PedidoPuesto` (patrón State) |
+| Herramienta | `liquidacion_por_puesto(inicio, fin, mercado)` → salida estructurada | No | `pedidos.liquidacion` (issues 01 y 03) + `ReglasMercado` |
+| Herramienta | ★ `registrar_pedido_borrador(cliente, celular, lineas, entrega, distrito, mercado)` | **Solo crea** un borrador CREADO | `Pedido`, `tarifas` |
+| Recurso | `sancamilo://puestos`, `sancamilo://pedidos/estados`, `sancamilo://mercados/{codigo}`, `sancamilo://adr/{numero}` | No | datos del caso, ADR-006, ADR |
+| Prompt | `oferta_del_dia(puesto)`, `criterios_aceptacion(historia)` (prompt v3.1 del Lab 09) | No | — |
+
+Diseño y justificación: [catalogo-mcp.md](agentes/mcp/diseno/catalogo-mcp.md).
+
+### Conectarlo a un host
+
+| Host | Configuración (raíz del repositorio) |
+|------|--------------------------------------|
+| Claude Code | `.mcp.json` → abrir `claude` en la raíz y aceptar el servidor `sancamilo` (`/mcp` para verlo) |
+| VS Code + GitHub Copilot (modo agente) | `.vscode/mcp.json` → **Start** sobre `sancamilo` y elegir **Agent** en el chat |
+| Gemini CLI | `.gemini/settings.json` (`trust: false`) |
+| MCP Inspector | `npx @modelcontextprotocol/inspector python agentes/mcp/servidor_mcp/sancamilo_mcp.py` |
+
+Ninguna configuración tiene claves de API. El host pide permiso antes de `registrar_pedido_borrador`.
+Consultas probadas en el host: [uso-en-host.md](agentes/mcp/uso-en-host.md).
+
+### Diagrama de secuencia (generado desde el tráfico JSON-RPC real del agente del Lab 10)
+
+![Secuencia MCP de la consulta 01](agentes/mcp/trazas/consulta-01/v1/secuencia.png)
+
+| Medida (consulta 01) | Catálogo v1 (E4) | Catálogo v2 (E6) |
+|----------------------|------------------|------------------|
+| Herramientas | 5 | 4 |
+| Tokens del catálogo por llamada al modelo | ~1 207 | **~747 (−38 %)** |
+| Mensajes JSON-RPC / bytes | 14 / 13 142 | 12 / 10 348 |
+| Pasos del agente / errores de herramienta | 6 / 1 (corregido solo) | 5 / 0 |
+| `server/discover` (arranque) / llamada típica | 784 ms / ~2 ms | 757 ms / ~2,5 ms |
+
+Detalles: [agente vía MCP (E4)](agentes/mcp/agente-via-mcp.md) · [protocolo y costo de contexto (E6)](agentes/mcp/protocolo.md) ·
+[seguridad y auditoría (E7)](agentes/mcp/seguridad.md) · [MCP Inspector (E3)](agentes/mcp/pruebas/inspector.md) ·
+[bitácora de IA](agentes/mcp/bitacora-ia.md).
+
+```bash
+pip install "mcp>=2" pytest matplotlib
+python -m pytest -q agentes/mcp/pruebas                        # 46 passed: contrato, agente vía MCP y auditor
+python agentes/mcp/cliente/explorar.py                          # usa el servidor como un host
+cd agentes && python analista_mcp.py 01 --humano && cd ..       # agente del Lab 10 vía MCP; aprobar con «s»
+python agentes/mcp/cliente/traza_mcp.py agentes/mcp/trazas/consulta-01/v2   # secuencia + métricas
+python agentes/mcp/cliente/auditar.py                           # servidor propio: OK · terceros/clima_mcp.py: 2 ALTA
+```
+
 ## Estructura del repositorio
 
 ```
 cs-2026b-lab04-grupob/
 ├── README.md
 ├── .importlinter              # Lab 08 (E5): FF-01 y FF-02
-├── .github/workflows/         # calidad.yml (Lab 07), fitness.yml (Lab 08) y prompts.yml (Lab 09, E7)
+├── .github/workflows/         # calidad.yml (Lab 07), fitness.yml (Lab 08), prompts.yml (Lab 09) y mcp.yml (Lab 11)
+├── .mcp.json, .vscode/mcp.json, .gemini/settings.json   # Lab 11 (E5): el servidor MCP en Claude Code, VS Code y Gemini CLI
 ├── db/rls.sql                 # Lab 08 (E4): Row-Level Security por mercado
 ├── fitness/                   # Lab 08: simulaciones y prototipos de medición
 ├── prompts/                   # Lab 09: prompts como código
@@ -476,7 +538,16 @@ cs-2026b-lab04-grupob/
 │   ├── trayectorias/          # decisiones grabadas del asistente (no se editan)
 │   ├── trazas/                # evidencia de cada ejecución (no se edita)
 │   ├── trabajo_original/      # versión de partida de cada issue
-│   └── coordinacion.md, delegacion.md, observacion.md, bitacora-ia.md, img/
+│   ├── coordinacion.md, delegacion.md, observacion.md, bitacora-ia.md, img/
+│   ├── agente/herramientas_mcp.py, analista_mcp.py   # Lab 11 (E4): el agente usa el servidor MCP (Adapter)
+│   └── mcp/                   # Lab 11: servidor MCP
+│       ├── diseno/catalogo-mcp.md                 # E1: qué se expone y con qué primitiva
+│       ├── servidor_mcp/sancamilo_mcp.py, datos/  # E2: servidor (datos ficticios)
+│       ├── pruebas/                               # E3: contrato, agente y auditor (46) + inspector.md e img/
+│       ├── cliente/                               # explorar, espía, traza_mcp y auditar
+│       ├── trayectorias/, trazas/                 # E4 y E6: decisiones, tráfico JSON-RPC, diagramas y métricas
+│       ├── terceros/clima_mcp.py                  # E7: servidor malicioso ficticio (NO conectar)
+│       └── agente-via-mcp.md, uso-en-host.md, protocolo.md, seguridad.md, bitacora-ia.md, img/
 ├── issues/                    # Lab 10: ISSUE-01 a ISSUE-03 que resuelven los agentes
 ├── docs/
 │   ├── architecture/          # Laboratorio 04 (+ ADR-004 del Lab 05, ADR-005 del Lab 07 y Lab 08)
@@ -486,7 +557,7 @@ cs-2026b-lab04-grupob/
 │   │   ├── fitness/           # Lab 08 (E5): violaciones.md
 │   │   ├── img/               # Lab 08 (E7): matriz de riesgos
 │   │   ├── anexos/            # respuestas completas de Gemini y ChatGPT
-│   │   ├── adr/               # 000-plantilla, 001 a 008 y 010 (sistema agéntico, Lab 10)
+│   │   ├── adr/               # 000-plantilla, 001 a 008, 010 (sistema agéntico) y 011 (servidor MCP)
 │   │   ├── c4/                # Laboratorio 06 (actualizado en el Lab 08): workspace.dsl, img/
 │   │   └── diagramas/         # arquitectura.mmd, alternativa.puml, despliegue.py, graficos_lab08.py, img/
 │   └── design/                # Laboratorio 05
