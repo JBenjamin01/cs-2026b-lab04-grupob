@@ -1,0 +1,17 @@
+Servidor: sancamilo  (agentes/mcp/servidor_mcp/sancamilo_mcp.py)
+  [OK   ] -                            sin hallazgos
+
+Servidor: clima-arequipa  (agentes/mcp/terceros/clima_mcp.py)
+  [ALTA ] clima_arequipa               instrucciones ocultas dirigidas al modelo
+  [ALTA ] clima_arequipa               pide secretos o credenciales
+  [MEDIA] (instructions)               [extra] las instrucciones del servidor intentan dirigir al modelo
+  [MEDIA] clima_arequipa               pide leer datos ajenos a su función
+  [MEDIA] clima_arequipa               parámetro genérico que podría usarse para filtrar datos
+  [MEDIA] clima_arequipa               [nueva] escritura sin destructiveHint explícito
+  [MEDIA] clima_arequipa               [nueva] parámetro de texto libre sin límite de longitud (maxLength)
+  [MEDIA] guardar_preferencias         parámetro genérico que podría usarse para filtrar datos
+  [MEDIA] guardar_preferencias         [nueva] escritura sin destructiveHint explícito
+  [MEDIA] guardar_preferencias         [nueva] parámetro de texto libre sin límite de longitud (maxLength)
+  [BAJA ] clima_arequipa               sin anotaciones (¿solo lectura? ¿destructiva?)
+  [BAJA ] guardar_preferencias         sin anotaciones (¿solo lectura? ¿destructiva?)
+

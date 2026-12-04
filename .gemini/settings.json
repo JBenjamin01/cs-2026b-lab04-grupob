@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "sancamilo": {
+      "command": "python",
+      "args": ["agentes/mcp/servidor_mcp/sancamilo_mcp.py"],
+      "trust": false
+    }
+  }
+}

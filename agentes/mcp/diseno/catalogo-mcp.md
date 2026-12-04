@@ -59,3 +59,10 @@ el modelo se corrija en el siguiente paso.
 5. **Está marcada.** `readOnlyHint=false`, `destructiveHint=false`, `idempotentHint=false`: el host pide permiso
    al usuario antes de ejecutarla, y el agente del Lab 10 exige aprobación humana (E4).
 6. **Se deshace borrando un archivo.** El peor caso es un borrador de más, que nadie paga y se descarta.
+
+## 4. Actualización en E6 (optimización del catálogo)
+
+Después de medir el tráfico real (`agentes/mcp/protocolo.md`) se quitó `ejecutar_pruebas` del servidor: es una
+herramienta del equipo de desarrollo, no del negocio, y ocupaba ~105 tokens en cada llamada al modelo sin
+usarse. Los valores válidos de `mercado`, `estado` y `entrega` pasaron de la descripción al esquema (`enum`).
+El catálogo bajó de ~1 207 a ~747 tokens (−38 %) y el agente siguió eligiendo bien las herramientas.

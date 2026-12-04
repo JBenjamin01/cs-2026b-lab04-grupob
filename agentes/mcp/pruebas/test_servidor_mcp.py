@@ -5,14 +5,15 @@ contrato que ve cualquier host: catálogo estable y documentado, una sola herram
 estructurada, errores que explican cómo corregir y recursos que rechazan rutas peligrosas.
 """
 import asyncio
+import json
 
 import pytest
 from mcp import Client
 
 import sancamilo_mcp as srv
 
-HERRAMIENTAS = ["buscar_producto", "pedidos_por_puesto", "liquidacion_por_puesto", "ejecutar_pruebas",
-                "registrar_pedido_borrador"]
+HERRAMIENTAS = ["buscar_producto", "pedidos_por_puesto", "liquidacion_por_puesto", "registrar_pedido_borrador"]
+PRESUPUESTO_TOKENS = 800                    # E6: costo de contexto máximo del catálogo por llamada al modelo
 LINEAS_OK = [{"producto": "Papa amarilla", "puesto": "41", "cantidad": 2},
              {"producto": "Palta fuerte", "puesto": "12", "cantidad": 1}]
 
@@ -40,6 +41,22 @@ def test_catalogo_estable_y_documentado():
         assert t.description and len(t.description) > 30, f"{t.name} sin descripción útil"
         assert t.input_schema["type"] == "object"
         assert t.title, f"{t.name} sin título para el usuario"
+
+
+def test_el_catalogo_cabe_en_el_presupuesto_de_contexto():
+    """E6: lo que el host envía al modelo en CADA llamada (nombre, descripción e inputSchema), ~4 car./token."""
+    tools = correr(lambda c: c.list_tools()).tools
+    tokens = sum(len(json.dumps({"name": t.name, "description": t.description, "input_schema": t.input_schema},
+                                ensure_ascii=False)) // 4 for t in tools)
+    assert tokens <= PRESUPUESTO_TOKENS, f"catálogo de ~{tokens} tokens"
+
+
+def test_los_valores_validos_viajan_en_el_esquema():
+    tools = {t.name: t for t in correr(lambda c: c.list_tools()).tools}
+    assert tools["buscar_producto"].input_schema["properties"]["mercado"]["enum"] == ["SAN_CAMILO", "ALTIPLANO", "RIO_SECO"]
+    assert "RECIBIDO" in tools["pedidos_por_puesto"].input_schema["properties"]["estado"]["enum"]
+    linea = tools["registrar_pedido_borrador"].input_schema["$defs"]["LineaBorrador"]
+    assert linea["required"] == ["producto", "puesto", "cantidad"]
 
 
 def test_minimo_privilegio_una_sola_herramienta_de_escritura():
@@ -78,12 +95,13 @@ def test_buscar_producto_no_muestra_agotados_ni_no_publicados():
 
 
 @pytest.mark.parametrize("nombre, args, pista", [
-    ("buscar_producto", {"texto": "papa", "mercado": "San Camilo"}, "Valores válidos"),
+    ("buscar_producto", {"texto": "papa", "mercado": "San Camilo"}, "'SAN_CAMILO', 'ALTIPLANO' or 'RIO_SECO'"),
     ("buscar_producto", {"mercado": "SAN_CAMILO"}, "Indique texto"),
     ("liquidacion_por_puesto", {"inicio": "16/11/2026", "fin": "22/11/2026"}, "AAAA-MM-DD"),
     ("liquidacion_por_puesto", {"inicio": "2026-11-22", "fin": "2026-11-16"}, "anterior o igual"),
     ("pedidos_por_puesto", {"puesto": "doce"}, "de 1 a 3 dígitos"),
-    ("pedidos_por_puesto", {"puesto": "12", "estado": "ENVIADO"}, "Valores válidos"),
+    ("pedidos_por_puesto", {"puesto": "12", "estado": "ENVIADO"}, "'RECIBIDO'"),
+    ("pedidos_por_puesto", {"puesto": "99"}, "Puestos registrados"),
 ])
 def test_los_errores_de_entrada_explican_como_corregir(nombre, args, pista):
     r = llamar(nombre, args)

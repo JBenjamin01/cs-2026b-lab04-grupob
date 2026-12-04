@@ -1,0 +1,18 @@
+sequenceDiagram
+    autonumber
+    participant H as Agente Lab 10 (host + cliente MCP)
+    participant S as Servidor sancamilo (stdio)
+    H->>S: server/discover
+    S-->>H: OK 585 B (757.0 ms)
+    Note over H,S: sin initialize ni sesión: cada petición lleva su versión en _meta
+    H->>S: tools/list
+    S-->>H: OK 4967 B (2.2 ms)
+    H->>S: resources/read mercados/SAN_CAMILO
+    S-->>H: OK 715 B (2.9 ms)
+    H->>S: tools/call buscar_producto
+    S-->>H: OK 522 B (2.5 ms)
+    H->>S: tools/call buscar_producto
+    S-->>H: OK 514 B (2.2 ms)
+    Note over H: herramienta de ESCRITURA: la política pidió aprobación humana (s)
+    H->>S: tools/call registrar_pedido_borrador
+    S-->>H: OK 1072 B (2.9 ms)

@@ -1,0 +1,41 @@
+{
+ "mensajes": 14,
+ "bytes": 13142,
+ "peticiones": 7,
+ "latencia_ms": {
+  "server/discover": {
+   "llamadas": 1,
+   "media": 784.0,
+   "max": 784.0
+  },
+  "tools/list": {
+   "llamadas": 1,
+   "media": 2.0,
+   "max": 2.0
+  },
+  "resources/read": {
+   "llamadas": 1,
+   "media": 2.7,
+   "max": 2.7
+  },
+  "tools/call": {
+   "llamadas": 4,
+   "media": 1.8,
+   "max": 2.3
+  }
+ },
+ "errores": {
+  "isError": 1,
+  "json_rpc": 0
+ },
+ "herramientas": 5,
+ "tokens_catalogo": 1207,
+ "tokens_por_herramienta": {
+  "buscar_producto": 299,
+  "pedidos_por_puesto": 198,
+  "liquidacion_por_puesto": 242,
+  "ejecutar_pruebas": 105,
+  "registrar_pedido_borrador": 363
+ },
+ "bytes_tools_list": 7114
+}
