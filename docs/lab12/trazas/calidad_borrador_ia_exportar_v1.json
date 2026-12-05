@@ -1,0 +1,47 @@
+{
+ "Dependencias aprobadas": {
+  "ok": false,
+  "detalle": "no aprobadas: subprocess",
+  "valor": null
+ },
+ "Pruebas": {
+  "ok": false,
+  "detalle": "0 pasan, 17 fallan",
+  "valor": 0
+ },
+ "Cobertura": {
+  "ok": true,
+  "detalle": "89 % (mínimo 85 %)",
+  "valor": 88.88888888888889
+ },
+ "Cobertura de ramas": {
+  "ok": true,
+  "detalle": "94 % (mínimo 80 %)",
+  "valor": 94.44444444444444
+ },
+ "Montos sin float (#03)": {
+  "ok": false,
+  "detalle": "6 uso(s) de float (líneas 11, 13, 21, 23, 24, 28)",
+  "valor": 6
+ },
+ "Ruff (estilo y errores)": {
+  "ok": false,
+  "detalle": "1 hallazgo(s): S602",
+  "valor": 1
+ },
+ "Bandit (seguridad)": {
+  "ok": false,
+  "detalle": "B404 (LOW), B602 (HIGH)",
+  "valor": 2
+ },
+ "Radon (complejidad)": {
+  "ok": true,
+  "detalle": "máximo B (CC=10)",
+  "valor": 10
+ },
+ "Secretos en el código": {
+  "ok": true,
+  "detalle": "0 posible(s) secreto(s)",
+  "valor": 0
+ }
+}

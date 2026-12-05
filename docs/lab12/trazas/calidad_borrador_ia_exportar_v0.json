@@ -1,0 +1,47 @@
+{
+ "Dependencias aprobadas": {
+  "ok": false,
+  "detalle": "no aprobadas: subprocess, xlsx_export_helper",
+  "valor": null
+ },
+ "Pruebas": {
+  "ok": false,
+  "detalle": "0 pasan, 1 fallan",
+  "valor": 0
+ },
+ "Cobertura": {
+  "ok": false,
+  "detalle": "0 % (mínimo 85 %)",
+  "valor": 0.0
+ },
+ "Cobertura de ramas": {
+  "ok": false,
+  "detalle": "0 % (mínimo 80 %)",
+  "valor": 0.0
+ },
+ "Montos sin float (#03)": {
+  "ok": false,
+  "detalle": "6 uso(s) de float (líneas 12, 14, 22, 24, 25, 29)",
+  "valor": 6
+ },
+ "Ruff (estilo y errores)": {
+  "ok": false,
+  "detalle": "1 hallazgo(s): S602",
+  "valor": 1
+ },
+ "Bandit (seguridad)": {
+  "ok": false,
+  "detalle": "B404 (LOW), B602 (HIGH)",
+  "valor": 2
+ },
+ "Radon (complejidad)": {
+  "ok": true,
+  "detalle": "máximo B (CC=10)",
+  "valor": 10
+ },
+ "Secretos en el código": {
+  "ok": true,
+  "detalle": "0 posible(s) secreto(s)",
+  "valor": 0
+ }
+}

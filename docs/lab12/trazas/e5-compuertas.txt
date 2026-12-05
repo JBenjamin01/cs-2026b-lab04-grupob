@@ -1,0 +1,36 @@
+
+Compuertas de calidad · borrador_ia.exportar_v0
+  [FALLA] Dependencias aprobadas   no aprobadas: subprocess, xlsx_export_helper
+  [FALLA] Pruebas                  0 pasan, 1 fallan
+  [FALLA] Cobertura                0 % (mínimo 85 %)
+  [FALLA] Cobertura de ramas       0 % (mínimo 80 %)
+  [FALLA] Montos sin float (#03)   6 uso(s) de float (líneas 12, 14, 22, 24, 25, 29)
+  [FALLA] Ruff (estilo y errores)  1 hallazgo(s): S602
+  [FALLA] Bandit (seguridad)       B404 (LOW), B602 (HIGH)
+  [PASA] Radon (complejidad)      máximo B (CC=10)
+  [PASA] Secretos en el código    0 posible(s) secreto(s)
+  Resultado: 2/9 compuertas aprobadas
+
+Compuertas de calidad · borrador_ia.exportar_v1
+  [FALLA] Dependencias aprobadas   no aprobadas: subprocess
+  [FALLA] Pruebas                  0 pasan, 17 fallan
+  [PASA] Cobertura                89 % (mínimo 85 %)
+  [PASA] Cobertura de ramas       94 % (mínimo 80 %)
+  [FALLA] Montos sin float (#03)   6 uso(s) de float (líneas 11, 13, 21, 23, 24, 28)
+  [FALLA] Ruff (estilo y errores)  1 hallazgo(s): S602
+  [FALLA] Bandit (seguridad)       B404 (LOW), B602 (HIGH)
+  [PASA] Radon (complejidad)      máximo B (CC=10)
+  [PASA] Secretos en el código    0 posible(s) secreto(s)
+  Resultado: 4/9 compuertas aprobadas
+
+Compuertas de calidad · reportes.exportar
+  [PASA] Dependencias aprobadas   6 importaciones aprobadas
+  [PASA] Pruebas                  17 pasan, 0 fallan
+  [PASA] Cobertura                100 % (mínimo 85 %)
+  [PASA] Cobertura de ramas       100 % (mínimo 80 %)
+  [PASA] Montos sin float (#03)   0 uso(s) de float
+  [PASA] Ruff (estilo y errores)  0 hallazgo(s)
+  [PASA] Bandit (seguridad)       sin hallazgos
+  [PASA] Radon (complejidad)      máximo A (CC=5)
+  [PASA] Secretos en el código    0 posible(s) secreto(s)
+  Resultado: 9/9 compuertas aprobadas

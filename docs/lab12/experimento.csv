@@ -1,0 +1,5 @@
+tarea,integrante,modo,herramienta,minutos,iteraciones_con_ia,compuertas_aprobadas_primer_intento,defectos_en_revision,comprende_todo_el_codigo
+T-A,Jafet Llave,con_ia,Claude Code (modo agente),6,2,0/7,0,si
+T-A,Jhonatan Mamani,sin_ia,-,6.8,0,8/9,1,si
+T-B,Jafet Llave,sin_ia,-,16.2,0,7/9,2,si
+T-B,Jhonatan Mamani,con_ia,Claude,9.4,2,8/9,1,si
