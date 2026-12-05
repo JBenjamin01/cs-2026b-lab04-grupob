@@ -60,10 +60,16 @@ Característica: Resumen de ventas de un puesto en CSV
     Entonces no aparecen productos del puesto "33" ni ventas fuera del rango
 
   Escenario: Protección contra inyección de fórmulas en Excel (seguridad)
-    Dado un producto cuyo nombre empieza con "=", "+", "-" o "@"
+    Dado un producto cuyo nombre empieza con "=", "+", "-", "@", tabulador o retorno de carro
     Cuando exporto
     Entonces el nombre se escribe precedido de un apóstrofo (')
     Y un nombre normal como "Ají amarillo" no cambia
+    Y un nombre con ";" o comillas queda entre comillas y no rompe las columnas
+
+  Escenario: Mismo producto vendido con distinta unidad (agregado en la revisión del PR, E4)
+    Dado "Palta fuerte" vendida por kg y por unidad en la semana
+    Cuando exporto
+    Entonces aparecen dos filas, una por unidad, y las cantidades no se suman entre sí
 
   Escenario: Rango de fechas inválido
     Cuando la fecha de inicio es posterior a la de fin
@@ -91,3 +97,5 @@ Característica: Resumen de ventas de un puesto en CSV
    5 % de 51.00 = 2.55.
 3. Los subpedidos RECHAZADO dentro de un pedido PAGADO no cuentan (misma regla que `liquidacion_por_puesto`).
 4. Lo que no pide la historia (comprimir, enviar por WhatsApp, `.xlsx`) queda en «Fuera de alcance».
+5. En la revisión del Pull Request (E4) se agregaron el tabulador y el retorno de carro como prefijos
+   peligrosos y el escenario de distinta unidad. Ver `docs/lab12/revision-pr.md`.

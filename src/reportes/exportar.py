@@ -13,7 +13,7 @@ from decimal import Decimal
 
 from pedidos.liquidacion import abonos_a_puestos, comision_del_pedido, subpedidos_vendidos
 
-PREFIJOS_PELIGROSOS = ("=", "+", "-", "@")
+PREFIJOS_PELIGROSOS = ("=", "+", "-", "@", "\t", "\r")   # E4: OWASP también lista TAB y CR
 CABECERA = ["producto", "unidad", "cantidad", "total_soles"]
 CERO = Decimal("0")
 
@@ -28,7 +28,11 @@ def _dos_decimales(valor: Decimal) -> str:
 
 
 def _subpedidos_del_puesto(pedidos, numero_puesto: str, inicio: date, fin: date):
-    """Subpedidos vendidos del puesto dentro del rango (por fecha de creación del pedido)."""
+    """Subpedidos vendidos del puesto dentro del rango (por fecha de creación del pedido).
+
+    Es un generador: recorre los pedidos una sola vez y no arma listas intermedias (aclaración pedida en la
+    revisión humana del PR).
+    """
     for pedido in pedidos:
         if inicio <= pedido.fecha_creacion.date() <= fin:
             for pp in subpedidos_vendidos(pedido):
@@ -36,15 +40,15 @@ def _subpedidos_del_puesto(pedidos, numero_puesto: str, inicio: date, fin: date)
                     yield pp
 
 
-def _resumir(subpedidos, numero_puesto: str, tasa: Decimal) -> tuple[dict[str, list], dict[str, Decimal]]:
+def _resumir(subpedidos, numero_puesto: str, tasa: Decimal) -> tuple[dict[tuple[str, str], list], dict[str, Decimal]]:
     """Agrupa lo vendido por producto y calcula VENDIDO, COMISION y ABONO sumando pedido por pedido."""
-    productos: dict[str, list] = {}                          # nombre -> [unidad, cantidad, total]
+    productos: dict[tuple[str, str], list] = {}              # (nombre, unidad) -> [cantidad, total]
     resumen = {"VENDIDO": CERO, "COMISION": CERO, "ABONO": CERO}
     for pp in subpedidos:
         for linea in pp.lineas:
-            fila = productos.setdefault(linea.producto.nombre, [linea.producto.unidad_medida, CERO, CERO])
-            fila[1] += linea.cantidad
-            fila[2] += linea.subtotal()
+            fila = productos.setdefault((linea.producto.nombre, linea.producto.unidad_medida), [CERO, CERO])
+            fila[0] += linea.cantidad                       # E4: misma clave = mismo nombre Y misma unidad
+            fila[1] += linea.subtotal()
         subtotal = {numero_puesto: pp.subtotal()}            # comisión y abono POR PEDIDO (issues 01 y 03)
         resumen["VENDIDO"] += pp.subtotal()
         resumen["COMISION"] += comision_del_pedido(subtotal, tasa)
@@ -60,7 +64,7 @@ def exportar_ventas_puesto_csv(pedidos, numero_puesto: str, inicio: date, fin: d
     salida = io.StringIO()
     escritor = csv.writer(salida, delimiter=";", lineterminator="\n")
     escritor.writerow(CABECERA)
-    for nombre, (unidad, cantidad, total) in sorted(productos.items(), key=lambda kv: (-kv[1][2], kv[0])):
+    for (nombre, unidad), (cantidad, total) in sorted(productos.items(), key=lambda kv: (-kv[1][1], kv[0])):
         escritor.writerow([_celda_segura(nombre), _celda_segura(unidad), _dos_decimales(cantidad),
                            _dos_decimales(total)])
     for etiqueta, monto in resumen.items():

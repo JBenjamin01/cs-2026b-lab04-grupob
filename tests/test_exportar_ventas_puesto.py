@@ -139,3 +139,28 @@ def test_puesto_sin_ventas():
 
 def test_utf8_con_bom_para_excel():
     assert exportar().startswith("﻿")
+
+
+# --- E4: pruebas agregadas en la revisión del Pull Request (no se modificó ninguna de las anteriores) ---
+
+@pytest.mark.parametrize("nombre", ["\t=1+1", "\r=1+1"])
+def test_celda_segura_neutraliza_tabulador_y_retorno(nombre):
+    assert mod._celda_segura(nombre) == "'" + nombre          # OWASP también lista TAB y CR como prefijos
+
+
+def test_mismo_nombre_con_distinta_unidad_no_se_mezcla():
+    pedido = Pedido(Cliente("Cliente ficticio", "900000000", "-"))
+    pedido.fecha_creacion = datetime.fromisoformat("2026-11-17T10:00")
+    pedido.agregar_linea(Producto("Palta fuerte", Decimal("9.00"), "kg", Decimal("2"), DONA_ROSA), Decimal("2"))
+    pedido.agregar_linea(Producto("Palta fuerte", Decimal("2.00"), "unidad", Decimal("5"), DONA_ROSA), Decimal("5"))
+    pedido.confirmar()
+    pedido.registrar_pago(Pago(pedido.id, pedido.total(), "DEMO", EstadoPago.CONFIRMADO))
+    assert filas(exportar(pedidos=[pedido]))[1:3] == [["Palta fuerte", "kg", "2.00", "18.00"],
+                                                        ["Palta fuerte", "unidad", "5.00", "10.00"]]
+
+
+def test_punto_y_coma_en_el_nombre_no_rompe_las_columnas():
+    pedidos = [_pedido("2026-11-17T09:00", "PAGADO", [(DONA_ROSA, 'Ají "rocoto"; picante', "6.00", "1")])]
+    texto = exportar(pedidos=pedidos)
+    assert '"Ají ""rocoto""; picante"' in texto                # el módulo csv lo pone entre comillas
+    assert filas(texto)[1] == ['Ají "rocoto"; picante', "kg", "1.00", "6.00"]
