@@ -26,6 +26,7 @@ SALIDAS = RAIZ / "docs" / "lab12" / "trazas"
 APROBADAS = {linea.strip() for linea in (RAIZ / "calidad" / "dependencias_aprobadas.txt").read_text(
     encoding="utf-8").splitlines() if linea.strip() and not linea.startswith("#")}
 UMBRAL_COBERTURA = 85
+UMBRAL_RAMAS = 80          # E5: compuerta nueva (cobertura de ramas)
 RANGOS = "ABCDEF"
 SECRETOS = re.compile(r"(sk-[A-Za-z0-9]{16,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,}|"
                       r"(?i:api[_-]?key|password|token)\s*=\s*['\"][^'\"]+)")
@@ -33,7 +34,7 @@ SECRETOS = re.compile(r"(sk-[A-Za-z0-9]{16,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20
 
 def correr(cmd: list[str], **kw) -> subprocess.CompletedProcess:
     entorno = {**os.environ, "PYTHONIOENCODING": "utf-8", **kw.pop("env", {})}
-    return subprocess.run(cmd, cwd=RAIZ, capture_output=True, text=True, encoding="utf-8",  # nosec B603
+    return subprocess.run(cmd, cwd=RAIZ, capture_output=True, text=True, encoding="utf-8",  # noqa: S603  # nosec B603
                           env=entorno, check=False, **kw)
 
 
@@ -86,6 +87,24 @@ def _cobertura(reporte: pathlib.Path, archivo: pathlib.Path) -> tuple[float, flo
     return 0.0, 0.0
 
 
+def g_ramas(porcentaje: float):
+    """E5 (compuerta nueva): cada if/else de la historia debe ejercitarse en ambos sentidos.
+
+    La cobertura de líneas puede ser alta aunque nunca se pruebe uno de los caminos de un if (por ejemplo, un
+    nombre que NO empieza con un prefijo peligroso, o la ruta que escribe el archivo).
+    """
+    return porcentaje >= UMBRAL_RAMAS, f"{porcentaje:.0f} % (mínimo {UMBRAL_RAMAS} %)", porcentaje
+
+
+def g_sin_float(archivo):
+    """E5 (compuerta propia del caso): el dinero va en Decimal (issue 03). Marca float(...) y literales float."""
+    usos = [n.lineno for n in ast.walk(ast.parse(archivo.read_text(encoding="utf-8")))
+            if (isinstance(n, ast.Call) and getattr(n.func, "id", "") == "float")
+            or (isinstance(n, ast.Constant) and isinstance(n.value, float))]
+    detalle = f"{len(usos)} uso(s) de float" + (f" (líneas {', '.join(map(str, sorted(set(usos))))})" if usos else "")
+    return not usos, detalle, len(usos)
+
+
 def g_ruff(archivo):
     r = correr([sys.executable, "-m", "ruff", "check", "--output-format=json", str(archivo)])
     hallazgos = json.loads(r.stdout or "[]")
@@ -128,9 +147,10 @@ def ubicar(modulo: str) -> pathlib.Path:
 
 def verificar(modulo: str, pruebas: str = "tests") -> bool:
     archivo = ubicar(modulo)
-    resultado_pruebas, cobertura, _ramas = g_pruebas(modulo, archivo, pruebas)
+    resultado_pruebas, cobertura, ramas = g_pruebas(modulo, archivo, pruebas)
     compuertas = {"Dependencias aprobadas": g_dependencias(archivo), "Pruebas": resultado_pruebas,
-                  "Cobertura": cobertura, "Ruff (estilo y errores)": g_ruff(archivo),
+                  "Cobertura": cobertura, "Cobertura de ramas": g_ramas(ramas),
+                  "Montos sin float (#03)": g_sin_float(archivo), "Ruff (estilo y errores)": g_ruff(archivo),
                   "Bandit (seguridad)": g_bandit(archivo), "Radon (complejidad)": g_radon(archivo),
                   "Secretos en el código": g_secretos(archivo)}
     print(f"\nCompuertas de calidad · {modulo}")

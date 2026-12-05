@@ -1,5 +1,5 @@
 # Lab 12 (E1): importaciones permitidas en el código de src/ (y en los borradores que se evalúan).
-# Biblioteca estándar que usa el proyecto
+# Biblioteca estándar que usa el proyecto (E5: se aprobaron time y types, registrados en E1)
 __future__
 abc
 csv
@@ -11,6 +11,8 @@ io
 json
 pathlib
 re
+time
+types
 typing
 uuid
 # Módulos del propio proyecto (src/)
@@ -24,5 +26,6 @@ reparto
 reportes
 # Paquetes externos aprobados por el equipo (verificados en PyPI)
 pytest
+# Pendiente: jsonschema (Lab 09) hasta fijar su versión.
 # No aprobados a propósito: subprocess, os, pickle, shelve (ver AGENTS.md); pandas y openpyxl
 # no hacen falta para un CSV.
