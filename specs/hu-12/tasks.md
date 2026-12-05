@@ -9,4 +9,4 @@
 - [x] **T4.** Quitar la regla duplicada del servidor MCP (importarla del dominio), ejecutar
       `python calidad/verificar.py reportes.exportar tests/test_exportar_ventas_puesto.py`, corregir hallazgos y
       apuntar el CI al módulo de la historia.
-- [ ] **T5.** Pull Request: revisión de la IA y revisión humana con `calidad/revision_pr.md` (E4).
+- [x] **T5.** Pull Request: revisión de la IA y revisión humana con `calidad/revision_pr.md` (E4).
