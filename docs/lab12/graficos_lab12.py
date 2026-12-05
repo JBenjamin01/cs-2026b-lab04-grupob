@@ -79,6 +79,9 @@ def figura_experimento() -> pathlib.Path | None:
     if not archivo.exists():
         return None
     filas = list(csv.DictReader(archivo.open(encoding="utf-8-sig")))   # tolera el BOM de Excel
+    if any(not f["minutos"].replace(".", "", 1).isdigit() for f in filas):
+        print("experimento.csv aún tiene filas sin medir (COMPLETAR): no se genera img/experimento.png")
+        return None
     fig, ax = plt.subplots(figsize=(7.5, 3.4))
     etiquetas = [f"{f['tarea']} · {f['integrante'].split()[0]} · {'con IA' if f['modo'] == 'con_ia' else 'sin IA'}"
                  for f in filas]
