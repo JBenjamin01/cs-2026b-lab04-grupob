@@ -7,3 +7,8 @@ __pycache__/
 
 # import-linter (Lab 08)
 .import_linter_cache/
+
+# Lab 12: reporte de cobertura temporal de calidad/verificar.py
+docs/lab12/trazas/.cov.json
+.coverage
+.ruff_cache/

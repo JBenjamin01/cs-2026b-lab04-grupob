@@ -8,13 +8,14 @@ root_packages =
     pagos
     pedidos
     reparto
+    reportes
 include_external_packages = False
 
 [importlinter:contract:capas]
 name = FF-01 Capas del monolito modular sin ciclos (ADR-001, ADR-004)
 type = layers
 layers =
-    reparto
+    reparto | reportes
     pedidos
     catalogo | pagos | notificaciones | mercados
     comun
@@ -28,5 +29,6 @@ source_modules =
     catalogo
     notificaciones
     mercados
+    reportes
 forbidden_modules =
     pagos.adaptadores
