@@ -1,0 +1,250 @@
+
+Compuertas de calidad · arranque
+  [PASA] Dependencias aprobadas   10 importaciones aprobadas
+  [PASA] Pruebas                  128 pasan, 0 fallan
+  [PASA] Cobertura                100 % (mínimo 85 %)
+  [PASA] Ruff (estilo y errores)  0 hallazgo(s)
+  [PASA] Bandit (seguridad)       sin hallazgos
+  [PASA] Radon (complejidad)      máximo B (CC=6)
+  [PASA] Secretos en el código    0 posible(s) secreto(s)
+  Resultado: 7/7 compuertas aprobadas
+
+Compuertas de calidad · catalogo.generador_nombres
+  [FALLA] Dependencias aprobadas   no aprobadas: jsonschema
+  [PASA] Pruebas                  128 pasan, 0 fallan
+  [PASA] Cobertura                100 % (mínimo 85 %)
+  [PASA] Ruff (estilo y errores)  0 hallazgo(s)
+  [PASA] Bandit (seguridad)       sin hallazgos
+  [PASA] Radon (complejidad)      máximo B (CC=9)
+  [PASA] Secretos en el código    0 posible(s) secreto(s)
+  Resultado: 6/7 compuertas aprobadas
+
+Compuertas de calidad · catalogo.ia
+  [PASA] Dependencias aprobadas   2 importaciones aprobadas
+  [PASA] Pruebas                  128 pasan, 0 fallan
+  [PASA] Cobertura                100 % (mínimo 85 %)
+  [PASA] Ruff (estilo y errores)  0 hallazgo(s)
+  [PASA] Bandit (seguridad)       sin hallazgos
+  [PASA] Radon (complejidad)      máximo A (CC=5)
+  [PASA] Secretos en el código    0 posible(s) secreto(s)
+  Resultado: 7/7 compuertas aprobadas
+
+Compuertas de calidad · catalogo.modelos
+  [PASA] Dependencias aprobadas   5 importaciones aprobadas
+  [PASA] Pruebas                  128 pasan, 0 fallan
+  [PASA] Cobertura                100 % (mínimo 85 %)
+  [PASA] Ruff (estilo y errores)  0 hallazgo(s)
+  [PASA] Bandit (seguridad)       sin hallazgos
+  [PASA] Radon (complejidad)      máximo A (CC=3)
+  [PASA] Secretos en el código    0 posible(s) secreto(s)
+  Resultado: 7/7 compuertas aprobadas
+
+Compuertas de calidad · catalogo.vitrina
+  [PASA] Dependencias aprobadas   1 importaciones aprobadas
+  [PASA] Pruebas                  128 pasan, 0 fallan
+  [PASA] Cobertura                100 % (mínimo 85 %)
+  [PASA] Ruff (estilo y errores)  0 hallazgo(s)
+  [PASA] Bandit (seguridad)       sin hallazgos
+  [PASA] Radon (complejidad)      máximo A (CC=4)
+  [PASA] Secretos en el código    0 posible(s) secreto(s)
+  Resultado: 7/7 compuertas aprobadas
+
+Compuertas de calidad · comun.eventos
+  [PASA] Dependencias aprobadas   2 importaciones aprobadas
+  [PASA] Pruebas                  128 pasan, 0 fallan
+  [PASA] Cobertura                100 % (mínimo 85 %)
+  [PASA] Ruff (estilo y errores)  0 hallazgo(s)
+  [PASA] Bandit (seguridad)       sin hallazgos
+  [PASA] Radon (complejidad)      máximo A (CC=2)
+  [PASA] Secretos en el código    0 posible(s) secreto(s)
+  Resultado: 7/7 compuertas aprobadas
+
+Compuertas de calidad · comun.excepciones
+  [PASA] Dependencias aprobadas   0 importaciones aprobadas
+  [PASA] Pruebas                  128 pasan, 0 fallan
+  [PASA] Cobertura                100 % (mínimo 85 %)
+  [PASA] Ruff (estilo y errores)  0 hallazgo(s)
+  [PASA] Bandit (seguridad)       sin hallazgos
+  [PASA] Radon (complejidad)      máximo A (CC=1)
+  [PASA] Secretos en el código    0 posible(s) secreto(s)
+  Resultado: 7/7 compuertas aprobadas
+
+Compuertas de calidad · mercados.reglas
+  [FALLA] Dependencias aprobadas   no aprobadas: types
+  [PASA] Pruebas                  128 pasan, 0 fallan
+  [PASA] Cobertura                95 % (mínimo 85 %)
+  [PASA] Ruff (estilo y errores)  0 hallazgo(s)
+  [PASA] Bandit (seguridad)       sin hallazgos
+  [PASA] Radon (complejidad)      máximo B (CC=8)
+  [PASA] Secretos en el código    0 posible(s) secreto(s)
+  Resultado: 6/7 compuertas aprobadas
+
+Compuertas de calidad · mercados.repositorio
+  [PASA] Dependencias aprobadas   6 importaciones aprobadas
+  [PASA] Pruebas                  128 pasan, 0 fallan
+  [PASA] Cobertura                100 % (mínimo 85 %)
+  [PASA] Ruff (estilo y errores)  0 hallazgo(s)
+  [PASA] Bandit (seguridad)       sin hallazgos
+  [PASA] Radon (complejidad)      máximo A (CC=3)
+  [PASA] Secretos en el código    0 posible(s) secreto(s)
+  Resultado: 7/7 compuertas aprobadas
+
+Compuertas de calidad · notificaciones.puertos
+  [PASA] Dependencias aprobadas   2 importaciones aprobadas
+  [PASA] Pruebas                  128 pasan, 0 fallan
+  [PASA] Cobertura                87 % (mínimo 85 %)
+  [PASA] Ruff (estilo y errores)  0 hallazgo(s)
+  [PASA] Bandit (seguridad)       sin hallazgos
+  [PASA] Radon (complejidad)      máximo A (CC=2)
+  [PASA] Secretos en el código    0 posible(s) secreto(s)
+  Resultado: 7/7 compuertas aprobadas
+
+Compuertas de calidad · notificaciones.suscriptores
+  [PASA] Dependencias aprobadas   3 importaciones aprobadas
+  [PASA] Pruebas                  128 pasan, 0 fallan
+  [PASA] Cobertura                100 % (mínimo 85 %)
+  [PASA] Ruff (estilo y errores)  0 hallazgo(s)
+  [PASA] Bandit (seguridad)       sin hallazgos
+  [PASA] Radon (complejidad)      máximo A (CC=3)
+  [PASA] Secretos en el código    0 posible(s) secreto(s)
+  Resultado: 7/7 compuertas aprobadas
+
+Compuertas de calidad · pagos.adaptadores
+  [PASA] Dependencias aprobadas   4 importaciones aprobadas
+  [PASA] Pruebas                  128 pasan, 0 fallan
+  [PASA] Cobertura                100 % (mínimo 85 %)
+  [PASA] Ruff (estilo y errores)  0 hallazgo(s)
+  [PASA] Bandit (seguridad)       sin hallazgos
+  [PASA] Radon (complejidad)      máximo A (CC=2)
+  [PASA] Secretos en el código    0 posible(s) secreto(s)
+  Resultado: 7/7 compuertas aprobadas
+
+Compuertas de calidad · pagos.modelos
+  [PASA] Dependencias aprobadas   7 importaciones aprobadas
+  [PASA] Pruebas                  128 pasan, 0 fallan
+  [PASA] Cobertura                100 % (mínimo 85 %)
+  [PASA] Ruff (estilo y errores)  0 hallazgo(s)
+  [PASA] Bandit (seguridad)       sin hallazgos
+  [PASA] Radon (complejidad)      máximo A (CC=2)
+  [PASA] Secretos en el código    0 posible(s) secreto(s)
+  Resultado: 7/7 compuertas aprobadas
+
+Compuertas de calidad · pagos.pasarelas
+  [FALLA] Dependencias aprobadas   no aprobadas: time
+  [PASA] Pruebas                  128 pasan, 0 fallan
+  [PASA] Cobertura                93 % (mínimo 85 %)
+  [PASA] Ruff (estilo y errores)  0 hallazgo(s)
+  [PASA] Bandit (seguridad)       sin hallazgos
+  [PASA] Radon (complejidad)      máximo A (CC=4)
+  [PASA] Secretos en el código    0 posible(s) secreto(s)
+  Resultado: 6/7 compuertas aprobadas
+
+Compuertas de calidad · pagos.pendientes
+  [PASA] Dependencias aprobadas   6 importaciones aprobadas
+  [PASA] Pruebas                  128 pasan, 0 fallan
+  [PASA] Cobertura                100 % (mínimo 85 %)
+  [PASA] Ruff (estilo y errores)  0 hallazgo(s)
+  [PASA] Bandit (seguridad)       sin hallazgos
+  [PASA] Radon (complejidad)      máximo A (CC=2)
+  [PASA] Secretos en el código    0 posible(s) secreto(s)
+  Resultado: 7/7 compuertas aprobadas
+
+Compuertas de calidad · pagos.resiliencia
+  [FALLA] Dependencias aprobadas   no aprobadas: time
+  [PASA] Pruebas                  128 pasan, 0 fallan
+  [PASA] Cobertura                87 % (mínimo 85 %)
+  [PASA] Ruff (estilo y errores)  0 hallazgo(s)
+  [PASA] Bandit (seguridad)       sin hallazgos
+  [PASA] Radon (complejidad)      máximo A (CC=3)
+  [PASA] Secretos en el código    0 posible(s) secreto(s)
+  Resultado: 6/7 compuertas aprobadas
+
+Compuertas de calidad · pedidos.estados
+  [PASA] Dependencias aprobadas   6 importaciones aprobadas
+  [PASA] Pruebas                  128 pasan, 0 fallan
+  [PASA] Cobertura                91 % (mínimo 85 %)
+  [PASA] Ruff (estilo y errores)  0 hallazgo(s)
+  [PASA] Bandit (seguridad)       sin hallazgos
+  [PASA] Radon (complejidad)      máximo A (CC=5)
+  [PASA] Secretos en el código    0 posible(s) secreto(s)
+  Resultado: 7/7 compuertas aprobadas
+
+Compuertas de calidad · pedidos.externos
+  [PASA] Dependencias aprobadas   2 importaciones aprobadas
+  [PASA] Pruebas                  128 pasan, 0 fallan
+  [PASA] Cobertura                98 % (mínimo 85 %)
+  [PASA] Ruff (estilo y errores)  0 hallazgo(s)
+  [PASA] Bandit (seguridad)       sin hallazgos
+  [PASA] Radon (complejidad)      máximo A (CC=4)
+  [PASA] Secretos en el código    0 posible(s) secreto(s)
+  Resultado: 7/7 compuertas aprobadas
+
+Compuertas de calidad · pedidos.liquidacion
+  [PASA] Dependencias aprobadas   2 importaciones aprobadas
+  [PASA] Pruebas                  128 pasan, 0 fallan
+  [PASA] Cobertura                100 % (mínimo 85 %)
+  [PASA] Ruff (estilo y errores)  0 hallazgo(s)
+  [PASA] Bandit (seguridad)       sin hallazgos
+  [PASA] Radon (complejidad)      máximo A (CC=2)
+  [PASA] Secretos en el código    0 posible(s) secreto(s)
+  Resultado: 7/7 compuertas aprobadas
+
+Compuertas de calidad · pedidos.pedido
+  [PASA] Dependencias aprobadas   12 importaciones aprobadas
+  [PASA] Pruebas                  128 pasan, 0 fallan
+  [PASA] Cobertura                100 % (mínimo 85 %)
+  [PASA] Ruff (estilo y errores)  0 hallazgo(s)
+  [PASA] Bandit (seguridad)       sin hallazgos
+  [PASA] Radon (complejidad)      máximo A (CC=4)
+  [PASA] Secretos en el código    0 posible(s) secreto(s)
+  Resultado: 7/7 compuertas aprobadas
+
+Compuertas de calidad · pedidos.puertos
+  [PASA] Dependencias aprobadas   4 importaciones aprobadas
+  [PASA] Pruebas                  128 pasan, 0 fallan
+  [PASA] Cobertura                100 % (mínimo 85 %)
+  [PASA] Ruff (estilo y errores)  0 hallazgo(s)
+  [PASA] Bandit (seguridad)       sin hallazgos
+  [PASA] Radon (complejidad)      máximo A (CC=2)
+  [PASA] Secretos en el código    0 posible(s) secreto(s)
+  Resultado: 7/7 compuertas aprobadas
+
+Compuertas de calidad · pedidos.servicio
+  [PASA] Dependencias aprobadas   8 importaciones aprobadas
+  [PASA] Pruebas                  128 pasan, 0 fallan
+  [PASA] Cobertura                95 % (mínimo 85 %)
+  [PASA] Ruff (estilo y errores)  0 hallazgo(s)
+  [PASA] Bandit (seguridad)       sin hallazgos
+  [PASA] Radon (complejidad)      máximo B (CC=8)
+  [PASA] Secretos en el código    0 posible(s) secreto(s)
+  Resultado: 7/7 compuertas aprobadas
+
+Compuertas de calidad · pedidos.tarifas
+  [PASA] Dependencias aprobadas   3 importaciones aprobadas
+  [PASA] Pruebas                  128 pasan, 0 fallan
+  [PASA] Cobertura                100 % (mínimo 85 %)
+  [PASA] Ruff (estilo y errores)  0 hallazgo(s)
+  [PASA] Bandit (seguridad)       sin hallazgos
+  [PASA] Radon (complejidad)      máximo A (CC=3)
+  [PASA] Secretos en el código    0 posible(s) secreto(s)
+  Resultado: 7/7 compuertas aprobadas
+
+Compuertas de calidad · reparto.modelos
+  [PASA] Dependencias aprobadas   4 importaciones aprobadas
+  [PASA] Pruebas                  128 pasan, 0 fallan
+  [PASA] Cobertura                86 % (mínimo 85 %)
+  [PASA] Ruff (estilo y errores)  0 hallazgo(s)
+  [PASA] Bandit (seguridad)       sin hallazgos
+  [PASA] Radon (complejidad)      máximo A (CC=2)
+  [PASA] Secretos en el código    0 posible(s) secreto(s)
+  Resultado: 7/7 compuertas aprobadas
+
+Compuertas de calidad · reparto.suscriptores
+  [PASA] Dependencias aprobadas   2 importaciones aprobadas
+  [PASA] Pruebas                  128 pasan, 0 fallan
+  [PASA] Cobertura                100 % (mínimo 85 %)
+  [PASA] Ruff (estilo y errores)  0 hallazgo(s)
+  [PASA] Bandit (seguridad)       sin hallazgos
+  [PASA] Radon (complejidad)      máximo A (CC=3)
+  [PASA] Secretos en el código    0 posible(s) secreto(s)
+  Resultado: 7/7 compuertas aprobadas

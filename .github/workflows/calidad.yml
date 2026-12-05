@@ -28,3 +28,21 @@ jobs:
             echo "$complejos"
             exit 1
           fi
+
+  # Lab 12 (E1): compuertas de calidad para código asistido por IA (calidad/verificar.py).
+  # Si una compuerta falla, verificar.py sale con código 1 y el Pull Request queda en rojo.
+  compuertas-ia:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar herramientas de las compuertas
+        run: pip install pytest pytest-cov ruff bandit radon jsonschema pyyaml
+      - name: Pruebas del proyecto
+        run: python -m pytest -q tests
+      - name: Ruff sobre src (reglas de pyproject.toml)
+        run: ruff check src
+      - name: Compuertas sobre el módulo de la historia en curso
+        run: python calidad/verificar.py pedidos.liquidacion tests/test_issue_01_comision.py
