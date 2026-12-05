@@ -36,27 +36,33 @@ def _subpedidos_del_puesto(pedidos, numero_puesto: str, inicio: date, fin: date)
                     yield pp
 
 
-def exportar_ventas_puesto_csv(pedidos, numero_puesto: str, inicio: date, fin: date, tasa: Decimal) -> str:
-    """CSV (separador ';', UTF-8 con BOM) con lo vendido por producto y las filas VENDIDO, COMISION y ABONO."""
-    if inicio > fin:
-        raise ValueError("La fecha de inicio debe ser anterior o igual a la fecha de fin")
+def _resumir(subpedidos, numero_puesto: str, tasa: Decimal) -> tuple[dict[str, list], dict[str, Decimal]]:
+    """Agrupa lo vendido por producto y calcula VENDIDO, COMISION y ABONO sumando pedido por pedido."""
     productos: dict[str, list] = {}                          # nombre -> [unidad, cantidad, total]
-    vendido = comision = abono = CERO
-    for pp in _subpedidos_del_puesto(pedidos, numero_puesto, inicio, fin):
+    resumen = {"VENDIDO": CERO, "COMISION": CERO, "ABONO": CERO}
+    for pp in subpedidos:
         for linea in pp.lineas:
             fila = productos.setdefault(linea.producto.nombre, [linea.producto.unidad_medida, CERO, CERO])
             fila[1] += linea.cantidad
             fila[2] += linea.subtotal()
         subtotal = {numero_puesto: pp.subtotal()}            # comisión y abono POR PEDIDO (issues 01 y 03)
-        vendido += pp.subtotal()
-        comision += comision_del_pedido(subtotal, tasa)
-        abono += abonos_a_puestos(subtotal, tasa)[numero_puesto]
+        resumen["VENDIDO"] += pp.subtotal()
+        resumen["COMISION"] += comision_del_pedido(subtotal, tasa)
+        resumen["ABONO"] += abonos_a_puestos(subtotal, tasa)[numero_puesto]
+    return productos, resumen
+
+
+def exportar_ventas_puesto_csv(pedidos, numero_puesto: str, inicio: date, fin: date, tasa: Decimal) -> str:
+    """CSV (separador ';', UTF-8 con BOM) con lo vendido por producto y las filas VENDIDO, COMISION y ABONO."""
+    if inicio > fin:
+        raise ValueError("La fecha de inicio debe ser anterior o igual a la fecha de fin")
+    productos, resumen = _resumir(_subpedidos_del_puesto(pedidos, numero_puesto, inicio, fin), numero_puesto, tasa)
     salida = io.StringIO()
     escritor = csv.writer(salida, delimiter=";", lineterminator="\n")
     escritor.writerow(CABECERA)
     for nombre, (unidad, cantidad, total) in sorted(productos.items(), key=lambda kv: (-kv[1][2], kv[0])):
         escritor.writerow([_celda_segura(nombre), _celda_segura(unidad), _dos_decimales(cantidad),
                            _dos_decimales(total)])
-    for etiqueta, monto in (("VENDIDO", vendido), ("COMISION", comision), ("ABONO", abono)):
+    for etiqueta, monto in resumen.items():
         escritor.writerow([etiqueta, "", "", _dos_decimales(monto)])
     return "\ufeff" + salida.getvalue()

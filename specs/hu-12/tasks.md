@@ -6,7 +6,7 @@
 - [x] **T3.** Mover la regla de venta a `pedidos/liquidacion.py` (`ESTADOS_CON_VENTA`, `subpedidos_vendidos`)
       e implementar `exportar_ventas_puesto_csv` reutilizándola junto con `comision_del_pedido` y
       `abonos_a_puestos`; agregar `reportes` a `.importlinter`: **VERDE**.
-- [ ] **T4.** Quitar la regla duplicada del servidor MCP (importarla del dominio), ejecutar
+- [x] **T4.** Quitar la regla duplicada del servidor MCP (importarla del dominio), ejecutar
       `python calidad/verificar.py reportes.exportar tests/test_exportar_ventas_puesto.py`, corregir hallazgos y
       apuntar el CI al módulo de la historia.
 - [ ] **T5.** Pull Request: revisión de la IA y revisión humana con `calidad/revision_pr.md` (E4).

@@ -26,8 +26,8 @@
  },
  "Radon (complejidad)": {
   "ok": true,
-  "detalle": "máximo B (CC=6)",
-  "valor": 6
+  "detalle": "máximo A (CC=5)",
+  "valor": 5
  },
  "Secretos en el código": {
   "ok": true,

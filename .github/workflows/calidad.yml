@@ -44,5 +44,5 @@ jobs:
         run: python -m pytest -q tests
       - name: Ruff sobre src (reglas de pyproject.toml)
         run: ruff check src
-      - name: Compuertas sobre el módulo de la historia en curso
-        run: python calidad/verificar.py pedidos.liquidacion tests/test_issue_01_comision.py
+      - name: Compuertas sobre el módulo de la historia en curso (HU-12)
+        run: python calidad/verificar.py reportes.exportar tests/test_exportar_ventas_puesto.py
