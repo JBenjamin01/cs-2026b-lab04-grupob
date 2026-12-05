@@ -1,6 +1,6 @@
 # Tareas · HU-12 (una tarea = un commit pequeño y verificable)
 
-- [ ] **T1.** Escribir las pruebas de los 7 escenarios en `tests/test_exportar_ventas_puesto.py`, con pedidos
+- [x] **T1.** Escribir las pruebas de los 7 escenarios en `tests/test_exportar_ventas_puesto.py`, con pedidos
       ficticios que recorren las transiciones reales del dominio. Deben fallar: **ROJO**.
 - [ ] **T2.** Crear `src/reportes/exportar.py` con `_celda_segura(texto)` hasta que pasen sus pruebas.
 - [ ] **T3.** Mover la regla de venta a `pedidos/liquidacion.py` (`ESTADOS_CON_VENTA`, `subpedidos_vendidos`)
