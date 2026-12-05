@@ -1,8 +1,9 @@
-# San Camilo en Línea — Laboratorios 04 a 11: arquitectura, diseño UML, C4, patrones, ADD, prompts, agentes y MCP
+# San Camilo en Línea — Laboratorios 04 a 12: arquitectura, diseño UML, C4, patrones, ADD, prompts, agentes, MCP y desarrollo asistido por IA
 
 [![fitness-functions](https://github.com/JBenjamin01/cs-2026b-lab04-grupob/actions/workflows/fitness.yml/badge.svg)](https://github.com/JBenjamin01/cs-2026b-lab04-grupob/actions/workflows/fitness.yml)
 [![evaluacion-de-prompts](https://github.com/JBenjamin01/cs-2026b-lab04-grupob/actions/workflows/prompts.yml/badge.svg)](https://github.com/JBenjamin01/cs-2026b-lab04-grupob/actions/workflows/prompts.yml)
 [![mcp](https://github.com/JBenjamin01/cs-2026b-lab04-grupob/actions/workflows/mcp.yml/badge.svg)](https://github.com/JBenjamin01/cs-2026b-lab04-grupob/actions/workflows/mcp.yml)
+[![calidad](https://github.com/JBenjamin01/cs-2026b-lab04-grupob/actions/workflows/calidad.yml/badge.svg)](https://github.com/JBenjamin01/cs-2026b-lab04-grupob/actions/workflows/calidad.yml)
 
 Construcción de Software · EPIS-UNSA · 2026-B · Grupo B
 
@@ -119,6 +120,7 @@ Resultado de la [matriz de decisión](docs/architecture/matriz-decision.md):
 - [ADR-008: Pagos resilientes con circuit breaker y outbox](docs/architecture/adr/008-pagos-resilientes-circuit-breaker-y-outbox.md) (Lab 08)
 - [ADR-010: Arquitectura del sistema agéntico para corregir issues](docs/architecture/adr/010-sistema-agentico.md) (Lab 10)
 - [ADR-011: Exposición del sistema mediante un servidor MCP](docs/architecture/adr/011-servidor-mcp.md) (Lab 11)
+- [ADR-012: Política de uso de IA en el desarrollo](docs/architecture/adr/012-uso-de-ia.md) (Lab 12)
 
 ## Reflexión sobre el uso de la IA
 
@@ -526,13 +528,75 @@ cambia entre vueltas se vuelve a preguntar. Sin la capacidad `elicitation` no ha
 
 ![Secuencia MRTR](agentes/mcp/trazas/reto-mrtr/acepta/secuencia.png)
 
+## Desarrollo asistido por IA (Lab 12)
+
+**Asistente usado:** Claude Code (modo agente). Historia construida: **HU-12 · Exportar el resumen de ventas de
+un puesto** en CSV para Excel, con protección contra inyección de fórmulas en los nombres de productos.
+Política del equipo: [ADR-012](docs/architecture/adr/012-uso-de-ia.md). Regla de oro: **la IA propone; la spec
+dice qué; las pruebas y las compuertas verifican; el equipo entiende y aprueba.**
+
+| Nombre | Rol en el laboratorio | Entregables |
+|--------|-----------------------|-------------|
+| Jafet Martin Llave Aguilar | Contexto y compuertas, spec, TDD con el asistente, ADR-012, README, reto B y entrega | E1, E2, E3, E8 |
+| Jhonatan Benjamin Mamani Céspedes | Revisión humana del PR, compuertas frente al prompt vago, experimento y bitácora | E4, E5, E6, E7 |
+
+### Flujo seguido
+
+1. **Contexto (E1):** [AGENTS.md](AGENTS.md) (capas, reglas de negocio que ya existen y prohibiciones) y
+   [CLAUDE.md](CLAUDE.md); compuertas en [calidad/verificar.py](calidad/verificar.py) y en el CI
+   (trabajo `compuertas-ia` de `calidad.yml`). Estado inicial: [compuertas-e1.md](docs/lab12/compuertas-e1.md).
+2. **Especificación (E2):** [spec.md](specs/hu-12/spec.md) con 8 escenarios Gherkin (uno de seguridad),
+   [plan.md](specs/hu-12/plan.md) y [tasks.md](specs/hu-12/tasks.md).
+3. **TDD con el asistente (E3):** T1 pruebas en rojo → T2 `_celda_segura` → T3 `exportar_ventas_puesto_csv`
+   reutilizando la regla de venta, la comisión por pedido y los abonos (issues 01 y 03) → T4 compuertas en verde
+   y la regla de venta en un solo lugar. Un commit por tarea con `Asistencia-IA:`; registro en
+   [sesion-ia.md](docs/lab12/sesion-ia.md). Comando del equipo: `/implementar-tarea`
+   ([Claude Code](.claude/commands/implementar-tarea.md) · [Copilot](.github/prompts/implementar-tarea.prompt.md)).
+4. **Revisión del PR (E4):** IA y persona con [revision_pr.md](calidad/revision_pr.md); 2 hallazgos válidos de
+   la IA corregidos con TDD y 2 falsos positivos rechazados: [revision-pr.md](docs/lab12/revision-pr.md).
+5. **Compuertas frente a un prompt vago (E5)** y dos compuertas nuevas (cobertura de ramas y **montos sin
+   `float`**, propia del caso): [compuertas.md](docs/lab12/compuertas.md).
+6. **Experimento (E6)** y **bitácora (E7):** [experimento.md](docs/lab12/experimento.md) ·
+   [bitacora-ia.md](docs/lab12/bitacora-ia.md).
+
+### Compuertas de la HU-12
+
+![Compuertas en las tres versiones](docs/lab12/img/compuertas.png)
+
+| Versión | Compuertas aprobadas | Lo que más pesa |
+|---------|----------------------|-----------------|
+| Borrador v0 (prompt vago) | 2/9 | Paquete inexistente `xlsx_export_helper`, `shell=True`, `float`, suma ventas no cobradas |
+| Borrador v1 (sin el paquete) | 4/9 | 0 de 17 pruebas en verde **con 89 % de cobertura**: la cobertura sola no prueba nada |
+| Versión final (spec + TDD) | **9/9** | 17 pruebas, 100 % de líneas y ramas, radon A |
+
+### Resultado del experimento (E6)
+
+Tareas cruzadas T-A y T-B, con y sin IA: ver [experimento.md](docs/lab12/experimento.md). Con IA ambas tareas
+terminaron antes (T-A: 6 frente a 6.8 min; T-B: 9.4 frente a 16.2 min), pero ninguna pasó todas las compuertas al
+primer intento (0/7 y 8/9) y las dos necesitaron 2 iteraciones: la IA ahorró escritura, no revisión. Con 4
+mediciones de 2 personas es una señal, no una conclusión.
+
+```bash
+pip install pytest pytest-cov ruff bandit radon
+python -m pytest -q tests                                                          # 145 passed, 1 skipped, 1 xfailed
+python calidad/verificar.py reportes.exportar tests/test_exportar_ventas_puesto.py # 9/9 compuertas
+python calidad/verificar.py borrador_ia.exportar_v0 tests/test_exportar_ventas_puesto.py   # 2/9 (borrador)
+python docs/lab12/graficos_lab12.py                                                # figuras del Lab 12
+```
+
 ## Estructura del repositorio
 
 ```
 cs-2026b-lab04-grupob/
 ├── README.md
 ├── .importlinter              # Lab 08 (E5): FF-01 y FF-02
-├── .github/workflows/         # calidad.yml (Lab 07), fitness.yml (Lab 08), prompts.yml (Lab 09) y mcp.yml (Lab 11)
+├── AGENTS.md, CLAUDE.md       # Lab 12 (E1): reglas para asistentes y agentes de código
+├── pyproject.toml             # Lab 12 (E1): configuración de ruff
+├── calidad/                   # Lab 12: verificar.py (9 compuertas), dependencias_aprobadas.txt, revision_pr.md
+├── specs/hu-12/               # Lab 12 (E2): spec.md, plan.md, tasks.md
+├── borrador_ia/               # Lab 12 (E5): borradores de prompt vago (NO se usan en producción)
+├── .claude/commands/, .github/prompts/   # Lab 12 (E3): comando /implementar-tarea
+├── .github/workflows/         # calidad.yml (Lab 07 + compuertas-ia del Lab 12), fitness.yml (Lab 08), prompts.yml (Lab 09) y mcp.yml (Lab 11)
 ├── .mcp.json, .vscode/mcp.json, .gemini/settings.json   # Lab 11 (E5): el servidor MCP en Claude Code, VS Code y Gemini CLI
 ├── db/rls.sql                 # Lab 08 (E4): Row-Level Security por mercado
 ├── fitness/                   # Lab 08: simulaciones y prototipos de medición
@@ -561,6 +625,7 @@ cs-2026b-lab04-grupob/
 │       └── agente-via-mcp.md, uso-en-host.md, protocolo.md, seguridad.md, reto-mrtr.md, bitacora-ia.md, img/
 ├── issues/                    # Lab 10: ISSUE-01 a ISSUE-03 que resuelven los agentes
 ├── docs/
+│   ├── lab12/                 # Lab 12: sesion-ia, revision-pr, compuertas, experimento, bitacora-ia, trazas/, img/
 │   ├── architecture/          # Laboratorio 04 (+ ADR-004 del Lab 05, ADR-005 del Lab 07 y Lab 08)
 │   │   ├── drivers.md, matriz-decision.md, bitacora-ia.md, atam-lite.md
 │   │   ├── utilidad/          # Lab 08 (E1): arbol.dot, arbol.png, escenarios.md
@@ -568,7 +633,7 @@ cs-2026b-lab04-grupob/
 │   │   ├── fitness/           # Lab 08 (E5): violaciones.md
 │   │   ├── img/               # Lab 08 (E7): matriz de riesgos
 │   │   ├── anexos/            # respuestas completas de Gemini y ChatGPT
-│   │   ├── adr/               # 000-plantilla, 001 a 008, 010 (sistema agéntico) y 011 (servidor MCP)
+│   │   ├── adr/               # 000-plantilla, 001 a 008, 010 (sistema agéntico), 011 (servidor MCP) y 012 (uso de IA)
 │   │   ├── c4/                # Laboratorio 06 (actualizado en el Lab 08): workspace.dsl, img/
 │   │   └── diagramas/         # arquitectura.mmd, alternativa.puml, despliegue.py, graficos_lab08.py, img/
 │   └── design/                # Laboratorio 05
@@ -583,6 +648,7 @@ cs-2026b-lab04-grupob/
 │   ├── pedidos/antes/         # Lab 07: versión ingenua, solo para comparar
 │   ├── mercados/              # Lab 08: reglas de cada mercado como datos
 │   ├── catalogo/generador_nombres.py  # Lab 09 (E6): prompt versionado detrás de ProveedorLLM
+│   ├── reportes/exportar.py   # Lab 12 (HU-12): resumen de ventas de un puesto en CSV
 │   └── comun, catalogo, pagos, notificaciones, pedidos, reparto
-└── tests/                     # caracterización, patrones, estados, mercados, disponibilidad, fitness y generador
+└── tests/                     # caracterización, patrones, estados, mercados, disponibilidad, fitness, generador y HU-12
 ```
