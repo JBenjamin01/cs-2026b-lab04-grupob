@@ -10,17 +10,6 @@ from decimal import ROUND_HALF_UP, Decimal
 
 CENTIMO = Decimal("0.01")
 
-# Qué cuenta como venta (Lab 11, movido aquí en la HU-12 para que viva en un solo lugar):
-ESTADOS_CON_VENTA = ("PAGADO", "PREPARADO", "EN_CAMINO", "ENTREGADO")   # el cobro ya se hizo
-SUBPEDIDOS_SIN_VENTA = ("RECHAZADO", "ANULADO")
-
-
-def subpedidos_vendidos(pedido) -> list:
-    """Subpedidos que cuentan como venta: pedido cobrado y subpedido no rechazado ni anulado."""
-    if pedido.estado not in ESTADOS_CON_VENTA:
-        return []
-    return [pp for pp in pedido.subpedidos if pp.estado not in SUBPEDIDOS_SIN_VENTA]
-
 
 def comision_del_pedido(subtotales: dict[str, Decimal], tasa: Decimal) -> Decimal:
     """Comisión de la plataforma por un pedido: `tasa` aplicada a lo vendido por cada puesto."""

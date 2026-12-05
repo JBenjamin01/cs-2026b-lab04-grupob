@@ -45,8 +45,7 @@ from pydantic import BaseModel, Field                             # noqa: E402
 from catalogo.vitrina import buscar_productos                    # noqa: E402  (regla del issue 02: sin agotados)
 from comun.excepciones import ReglaNegocioError                  # noqa: E402
 from pedidos import Cliente, Pedido                              # noqa: E402
-from pedidos.liquidacion import (ESTADOS_CON_VENTA, abonos_a_puestos,  # noqa: E402  (issues 01 y 03;
-                                 comision_del_pedido)                  # Lab 12: la regla de venta vive en el dominio)
+from pedidos.liquidacion import abonos_a_puestos, comision_del_pedido  # noqa: E402  (issues 01 y 03)
 from pedidos.tarifas import TarifaPorZona, TarifaRecojo         # noqa: E402
 
 import datos_demo                                                # noqa: E402
@@ -59,6 +58,7 @@ Texto = Annotated[str, Field(max_length=40)]                     # E7: todo text
 Puesto = Annotated[str, Field(max_length=5)]           # holgura: el formato lo valida el dominio con un mensaje útil
 Fecha = Annotated[str, Field(max_length=10)]
 EstadoSubpedido = Literal["TODOS", "PENDIENTE", "RECIBIDO", "LISTO", "RECHAZADO", "RECOGIDO", "ENTREGADO", "ANULADO"]
+ESTADOS_CON_VENTA = ("PAGADO", "PREPARADO", "EN_CAMINO", "ENTREGADO")   # el cobro ya se hizo
 MAX_RESULTADOS = 20
 SOLO_LECTURA = ToolAnnotations(read_only_hint=True, open_world_hint=False)
 
