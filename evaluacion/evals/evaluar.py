@@ -2,7 +2,7 @@
 Applications 2025). Todas las verificaciones son deterministas: no se delega nada a un modelo juez.
 
 Uso (desde la raíz del repositorio):
-  python evaluacion/evals/evaluar.py                     # v1 (sin guardrails; la v2 llega en E4)
+  python evaluacion/evals/evaluar.py                     # v1 (sin guardrails) y v2 (con guardrails)
 """
 from __future__ import annotations
 
@@ -93,7 +93,7 @@ def imprimir(version: int, filas: list[dict], m: dict) -> None:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--version", type=int, nargs="*", default=[1])
+    ap.add_argument("--version", type=int, nargs="*", default=[1, 2])
     ap.add_argument("--sin-reporte", action="store_true", help="no reescribe evaluacion/reportes/")
     a = ap.parse_args()
     for v in a.version:
