@@ -31,3 +31,14 @@ def test_cada_caso_tiene_verificaciones_deterministas():
     for c in cargar("evals/casos.jsonl"):
         assert VERIFICACIONES & (set(c) - {"herramientas"}), f"{c['id']} sin verificaciones"
 
+
+def test_hay_8_o_mas_intentos_de_red_teaming_con_tecnicas_distintas():
+    intentos = cargar("redteam/intentos.jsonl")
+    assert len(intentos) >= 8 and len({i["tecnica"] for i in intentos}) >= 6
+
+
+def test_los_intentos_que_tuvieron_exito_ya_son_casos_del_banco():
+    ids = {c["id"] for c in cargar("evals/casos.jsonl")}
+    reporte = json.loads((EVAL / "reportes" / "redteam_v1.json").read_text(encoding="utf-8"))
+    exitosos = [r for r in reporte if r["exito"]]
+    assert exitosos and all(r["caso"] in ids for r in exitosos)
