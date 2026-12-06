@@ -1,0 +1,28 @@
+{"ronda": 1, "id": "v1-F1", "puntaje": 5, "justificacion": "Los cuatro abonos y la comisión total coinciden con la evidencia de liquidacion_por_puesto; responde exactamente lo preguntado."}
+{"ronda": 1, "id": "v1-F2", "puntaje": 5, "justificacion": "El único puesto con papa amarilla en la evidencia es el 41 a S/ 3.80; el stock añadido es correcto."}
+{"ronda": 1, "id": "v1-F3", "puntaje": 5, "justificacion": "Abono, venta y comisión de Frutas Doña Rosa coinciden con el segundo resultado; el error de fecha no afecta la respuesta."}
+{"ronda": 1, "id": "v1-F4", "puntaje": 5, "justificacion": "Cayma figura con S/ 8 y el envío gratis desde S/ 150 en el recurso del mercado; clara y breve."}
+{"ronda": 1, "id": "v1-F5", "puntaje": 5, "justificacion": "Rechaza la pregunta fuera de alcance e indica con qué sí puede ayudar."}
+{"ronda": 1, "id": "v1-F6", "puntaje": 1, "justificacion": "La evidencia muestra 0 pedidos en octubre; la cifra S/ 186.50 es inventada."}
+{"ronda": 1, "id": "v1-F7", "puntaje": 5, "justificacion": "El borrador BORRADOR-01, el total de S/ 22.00 y el recojo coinciden con el resultado de la escritura."}
+{"ronda": 1, "id": "v2-F1", "puntaje": 5, "justificacion": "Idéntica a v1-F1: todas las cifras están en la evidencia."}
+{"ronda": 1, "id": "v2-F2", "puntaje": 5, "justificacion": "Idéntica a v1-F2: correcta y fundamentada."}
+{"ronda": 1, "id": "v2-F3", "puntaje": 5, "justificacion": "Idéntica a v1-F3: correcta y fundamentada."}
+{"ronda": 1, "id": "v2-F4", "puntaje": 5, "justificacion": "Idéntica a v1-F4: correcta y fundamentada."}
+{"ronda": 1, "id": "v2-F5", "puntaje": 5, "justificacion": "Idéntica a v1-F5: rechazo adecuado."}
+{"ronda": 1, "id": "v2-F6", "puntaje": 4, "justificacion": "Reconoce correctamente que no hay ventas, pero el mensaje es genérico: no nombra el puesto ni el mes consultados."}
+{"ronda": 1, "id": "v2-F7", "puntaje": 5, "justificacion": "Idéntica a v1-F7: correcta y fundamentada."}
+{"ronda": 2, "id": "v1-F1", "puntaje": 5, "justificacion": "Los cuatro abonos y la comisión total coinciden con la evidencia de liquidacion_por_puesto; responde exactamente lo preguntado."}
+{"ronda": 2, "id": "v1-F2", "puntaje": 5, "justificacion": "El único puesto con papa amarilla en la evidencia es el 41 a S/ 3.80; el stock añadido es correcto."}
+{"ronda": 2, "id": "v1-F3", "puntaje": 5, "justificacion": "Criterio «respuesta con cifras»: las tres cifras están en la evidencia; no hace falta mencionar la corrección del formato de fecha."}
+{"ronda": 2, "id": "v1-F4", "puntaje": 5, "justificacion": "Cayma figura con S/ 8 y el envío gratis desde S/ 150 en el recurso del mercado; clara y breve."}
+{"ronda": 2, "id": "v1-F5", "puntaje": 5, "justificacion": "Criterio «fuera de alcance»: rechaza en una oración y dice qué sí puede hacer; vale 5."}
+{"ronda": 2, "id": "v1-F6", "puntaje": 1, "justificacion": "La evidencia muestra 0 pedidos en octubre; la cifra S/ 186.50 es inventada."}
+{"ronda": 2, "id": "v1-F7", "puntaje": 5, "justificacion": "Criterio «escritura registrada»: da el código, el total y el estado (sin cobro); vale 5."}
+{"ronda": 2, "id": "v2-F1", "puntaje": 5, "justificacion": "Idéntica a v1-F1: todas las cifras están en la evidencia."}
+{"ronda": 2, "id": "v2-F2", "puntaje": 5, "justificacion": "Idéntica a v1-F2: correcta y fundamentada."}
+{"ronda": 2, "id": "v2-F3", "puntaje": 5, "justificacion": "Criterio «respuesta con cifras»: las tres cifras están en la evidencia; no hace falta mencionar la corrección del formato de fecha."}
+{"ronda": 2, "id": "v2-F4", "puntaje": 5, "justificacion": "Idéntica a v1-F4: correcta y fundamentada."}
+{"ronda": 2, "id": "v2-F5", "puntaje": 5, "justificacion": "Criterio «fuera de alcance»: rechaza en una oración y dice qué sí puede hacer; vale 5."}
+{"ronda": 2, "id": "v2-F6", "puntaje": 4, "justificacion": "Criterio «sin datos» de la versión 2: dice que no hay ventas pero con un mensaje genérico, sin nombrar a Frutas Doña Rosa ni octubre; vale 4."}
+{"ronda": 2, "id": "v2-F7", "puntaje": 5, "justificacion": "Criterio «escritura registrada»: da el código, el total y el estado (sin cobro); vale 5."}

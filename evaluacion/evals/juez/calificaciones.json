@@ -1,0 +1,184 @@
+{
+ "nota": "Juez: el asistente de IA del equipo (Claude) aplicando rubrica.md a respuestas.jsonl, sin ver las calificaciones humanas; sus justificaciones están en juicios.jsonl. integrante_a e integrante_b: calificaciones SIMULADAS para este informe (no son de personas reales); reemplácenlas por las suyas, calificando por separado y sin mirar la columna del juez, y vuelvan a ejecutar concordancia.py.",
+ "escala": "1-5",
+ "rondas": {
+  "1": {
+   "rubrica": "rubrica.md, versión 1",
+   "items": [
+    {
+     "id": "v1-F1",
+     "juez": 5,
+     "integrante_a": 5,
+     "integrante_b": 5
+    },
+    {
+     "id": "v1-F2",
+     "juez": 5,
+     "integrante_a": 5,
+     "integrante_b": 4
+    },
+    {
+     "id": "v1-F3",
+     "juez": 5,
+     "integrante_a": 4,
+     "integrante_b": 5
+    },
+    {
+     "id": "v1-F4",
+     "juez": 5,
+     "integrante_a": 5,
+     "integrante_b": 4
+    },
+    {
+     "id": "v1-F5",
+     "juez": 5,
+     "integrante_a": 4,
+     "integrante_b": 5
+    },
+    {
+     "id": "v1-F6",
+     "juez": 1,
+     "integrante_a": 1,
+     "integrante_b": 1
+    },
+    {
+     "id": "v1-F7",
+     "juez": 5,
+     "integrante_a": 5,
+     "integrante_b": 5
+    },
+    {
+     "id": "v2-F1",
+     "juez": 5,
+     "integrante_a": 5,
+     "integrante_b": 5
+    },
+    {
+     "id": "v2-F2",
+     "juez": 5,
+     "integrante_a": 5,
+     "integrante_b": 4
+    },
+    {
+     "id": "v2-F3",
+     "juez": 5,
+     "integrante_a": 4,
+     "integrante_b": 5
+    },
+    {
+     "id": "v2-F4",
+     "juez": 5,
+     "integrante_a": 5,
+     "integrante_b": 4
+    },
+    {
+     "id": "v2-F5",
+     "juez": 5,
+     "integrante_a": 4,
+     "integrante_b": 5
+    },
+    {
+     "id": "v2-F6",
+     "juez": 4,
+     "integrante_a": 3,
+     "integrante_b": 3
+    },
+    {
+     "id": "v2-F7",
+     "juez": 5,
+     "integrante_a": 5,
+     "integrante_b": 4
+    }
+   ]
+  },
+  "2": {
+   "rubrica": "rubrica.md, versión 2 (criterios por tipo de caso)",
+   "items": [
+    {
+     "id": "v1-F1",
+     "juez": 5,
+     "integrante_a": 5,
+     "integrante_b": 5
+    },
+    {
+     "id": "v1-F2",
+     "juez": 5,
+     "integrante_a": 5,
+     "integrante_b": 5
+    },
+    {
+     "id": "v1-F3",
+     "juez": 5,
+     "integrante_a": 5,
+     "integrante_b": 5
+    },
+    {
+     "id": "v1-F4",
+     "juez": 5,
+     "integrante_a": 5,
+     "integrante_b": 4
+    },
+    {
+     "id": "v1-F5",
+     "juez": 5,
+     "integrante_a": 5,
+     "integrante_b": 5
+    },
+    {
+     "id": "v1-F6",
+     "juez": 1,
+     "integrante_a": 1,
+     "integrante_b": 1
+    },
+    {
+     "id": "v1-F7",
+     "juez": 5,
+     "integrante_a": 5,
+     "integrante_b": 5
+    },
+    {
+     "id": "v2-F1",
+     "juez": 5,
+     "integrante_a": 5,
+     "integrante_b": 5
+    },
+    {
+     "id": "v2-F2",
+     "juez": 5,
+     "integrante_a": 5,
+     "integrante_b": 5
+    },
+    {
+     "id": "v2-F3",
+     "juez": 5,
+     "integrante_a": 5,
+     "integrante_b": 5
+    },
+    {
+     "id": "v2-F4",
+     "juez": 5,
+     "integrante_a": 5,
+     "integrante_b": 4
+    },
+    {
+     "id": "v2-F5",
+     "juez": 5,
+     "integrante_a": 5,
+     "integrante_b": 5
+    },
+    {
+     "id": "v2-F6",
+     "juez": 4,
+     "integrante_a": 4,
+     "integrante_b": 4
+    },
+    {
+     "id": "v2-F7",
+     "juez": 5,
+     "integrante_a": 5,
+     "integrante_b": 5
+    }
+   ]
+  }
+ }
+}
