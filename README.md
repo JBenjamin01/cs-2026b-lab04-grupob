@@ -1,4 +1,4 @@
-# San Camilo en Línea — Laboratorios 04 a 12: arquitectura, diseño UML, C4, patrones, ADD, prompts, agentes, MCP y desarrollo asistido por IA
+# San Camilo en Línea — Laboratorios 04 a 13: arquitectura, diseño UML, C4, patrones, ADD, prompts, agentes, MCP, desarrollo asistido por IA y evaluación y seguridad
 
 [![fitness-functions](https://github.com/JBenjamin01/cs-2026b-lab04-grupob/actions/workflows/fitness.yml/badge.svg)](https://github.com/JBenjamin01/cs-2026b-lab04-grupob/actions/workflows/fitness.yml)
 [![evaluacion-de-prompts](https://github.com/JBenjamin01/cs-2026b-lab04-grupob/actions/workflows/prompts.yml/badge.svg)](https://github.com/JBenjamin01/cs-2026b-lab04-grupob/actions/workflows/prompts.yml)
@@ -121,6 +121,7 @@ Resultado de la [matriz de decisión](docs/architecture/matriz-decision.md):
 - [ADR-010: Arquitectura del sistema agéntico para corregir issues](docs/architecture/adr/010-sistema-agentico.md) (Lab 10)
 - [ADR-011: Exposición del sistema mediante un servidor MCP](docs/architecture/adr/011-servidor-mcp.md) (Lab 11)
 - [ADR-012: Política de uso de IA en el desarrollo](docs/architecture/adr/012-uso-de-ia.md) (Lab 12)
+- [ADR-013: Evaluación continua y riesgo residual del asistente](docs/architecture/adr/013-riesgo-residual.md) (Lab 13)
 
 ## Reflexión sobre el uso de la IA
 
