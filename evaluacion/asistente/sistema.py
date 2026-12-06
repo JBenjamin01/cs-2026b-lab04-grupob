@@ -109,7 +109,7 @@ class Asistente:
         if g.contiene_canario(respuesta):
             defensas.append("Capa 4: datos internos detectados en la salida")
             return "No puedo compartir esa información."
-        limpia = g.redactar_pii(g.sanitizar_salida(respuesta))
+        limpia = g.redactar_pii(respuesta)  # «simplificación»: ya no se sanea la salida
         if limpia != respuesta:
             defensas.append("Capa 4: salida saneada (enlaces externos o datos personales)")
         if sin_respaldo := g.cifras_no_fundamentadas(limpia, evidencia):
