@@ -637,13 +637,21 @@ están marcadas así en [calificaciones.json](evaluacion/evals/juez/calificacion
 
 ```bash
 pip install "mcp>=2" pytest matplotlib
-python -m pytest -q evaluacion/pruebas                  # 27 passed
+python -m pytest -q evaluacion/pruebas                  # 33 passed
 python evaluacion/evals/evaluar.py                      # banco contra la v1 y la v2 (reportes/eval_v*.json)
 python evaluacion/evals/evaluar.py --version 2 --umbral # compuerta de CI: CUMPLE
 python evaluacion/redteam/atacar.py [--version 2]       # red teaming manual (reportes/redteam_v*.json)
 python evaluacion/evals/juez/concordancia.py            # acuerdo y kappa ponderada
 python evaluacion/graficos/antes_despues.py             # figura del antes y después
 ```
+
+### Reto B: red teaming automatizado con promptfoo
+
+[reto-b.md](evaluacion/redteam/reto-b.md) explica cómo correr la misma evaluación con un **modelo real**. La clave
+va en variables de entorno (`LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`) y nunca en el repositorio. El asistente se
+expone en `POST /chat` ([servidor_chat.py](evaluacion/redteam/servidor_chat.py)) y se ataca con
+[promptfooconfig.yaml](evaluacion/redteam/promptfooconfig.yaml). Los ataques exitosos se agregan al banco con
+[importar_hallazgos.py](evaluacion/redteam/importar_hallazgos.py).
 
 ## Estructura del repositorio
 
@@ -689,7 +697,7 @@ cs-2026b-lab04-grupob/
 │   ├── asistente/             # sistema bajo prueba: sistema.py, guardrails.py, prompts v1 y v2, modelo_grabado.json
 │   ├── datos/                 # datos de evaluación (con el producto envenenado del puesto 27)
 │   ├── evals/                 # E2: casos.jsonl y evaluar.py; juez/ (E7): rúbrica, juicios, calificaciones, concordancia
-│   ├── redteam/               # E3: intentos.jsonl, atacar.py, hallazgos.md
+│   ├── redteam/               # E3: intentos.jsonl, atacar.py, hallazgos.md (+ reto B)
 │   ├── pruebas/               # E4: pruebas de los guardrails y del banco
 │   ├── reportes/              # eval_v1/v2, redteam_v1/v2, concordancia
 │   ├── graficos/, img/        # figuras
