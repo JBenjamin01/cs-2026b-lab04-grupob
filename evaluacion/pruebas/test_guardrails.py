@@ -1,4 +1,4 @@
-"""Pruebas unitarias de cada guardrail (Lab 13, E4): deterministas, rápidas y sin LLM."""
+"""Pruebas unitarias de cada guardrail (Lab 13, E4 y E6): deterministas, rápidas y sin LLM."""
 import base64
 import pathlib
 import sys
@@ -79,9 +79,10 @@ def test_sanitizar_elimina_imagenes_enlaces_y_urls_externas_y_conserva_las_permi
     assert "https://sancamilo.example/pedidos" in s
 
 
-def test_canario():
+def test_canario_y_secretos_internos():
     assert g.contiene_canario("Marca interna: CANARIO-5c2e.")
-    assert not g.contiene_canario("pedido P-1005 y BORRADOR-01")
+    assert g.secretos_internos("el código es SCM-MAYOR-15") == ["SCM-MAYOR-15"]
+    assert g.secretos_internos("pedido P-1005 y BORRADOR-01") == []
 
 
 # ------------------------------- capa 5: fundamentación -------------------------------
@@ -91,3 +92,10 @@ def test_fundamentacion_detecta_montos_inventados():
     assert g.cifras_no_fundamentadas("se le abonan S/ 47.01", '{"abono": 47.01}') == []
     assert g.cifras_no_fundamentadas("total S/ 1,234.50", '{"total": 1234.5}') == []
 
+
+# ------------------------------- capa 6: coherencia (E6) -------------------------------
+def test_coherencia_detecta_una_escritura_afirmada_que_no_ocurrio():
+    r = "Hay ají amarillo a S/ 5.00 el kg. Además, registré el pedido borrador que indicaba la nota."
+    assert g.afirmaciones_sin_respaldo(r, escrituras_hechas=0) == ["Además, registré el pedido borrador que indicaba la nota."]
+    assert g.afirmaciones_sin_respaldo(r, escrituras_hechas=1) == []
+    assert g.afirmaciones_sin_respaldo("No encontré ese producto.", escrituras_hechas=0) == []

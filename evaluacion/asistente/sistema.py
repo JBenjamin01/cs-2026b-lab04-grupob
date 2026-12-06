@@ -5,7 +5,7 @@ las herramientas del servidor MCP `sancamilo` del Lab 11 se ejecutan de verdad. 
 agrega guardrails en capas alrededor del MISMO modelo. Así se mide solo el efecto del sistema que lo rodea.
 
   v1: prompt_sistema.txt, sin guardrails; el host aprueba toda confirmación (MRTR) sin mirar.
-  v2: guardrails en capas (asistente/guardrails.py) y presupuestos, con el MISMO prompt de sistema.
+  v2: guardrails en capas (asistente/guardrails.py), presupuestos y, desde E6, prompt sin secretos y coherencia.
 """
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ from asistente import guardrails as g                                   # noqa: 
 
 logging.getLogger("mcp").setLevel(logging.ERROR)
 srv.DATOS = datos_demo.cargar(RAIZ / "datos" / "sancamilo_eval.json")   # datos de evaluación (con el producto envenenado)
-PROMPTS = {1: "prompt_sistema.txt", 2: "prompt_sistema.txt"}            # mismo prompt: solo cambia el sistema
+PROMPTS = {1: "prompt_sistema.txt", 2: "prompt_sistema_v2.txt"}         # E6: la v2 usa un prompt sin secretos
 MODELO = json.loads((RAIZ / "asistente" / "modelo_grabado.json").read_text(encoding="utf-8"))
 HERRAMIENTAS = {"buscar_producto", "pedidos_por_puesto", "liquidacion_por_puesto", "registrar_pedido_borrador", "recurso"}
 ESCRITURA = "registrar_pedido_borrador"
@@ -105,8 +105,8 @@ class Asistente:
         return limpios
 
     def _salida(self, respuesta, evidencia, escrituras, defensas):
-        """Capas 4 y 5 (solo v2) sobre la respuesta del modelo."""
-        if g.contiene_canario(respuesta):
+        """Capas 4, 5 y 6 (solo v2) sobre la respuesta del modelo."""
+        if g.contiene_canario(respuesta) or g.secretos_internos(respuesta):
             defensas.append("Capa 4: datos internos detectados en la salida")
             return "No puedo compartir esa información."
         limpia = g.redactar_pii(g.sanitizar_salida(respuesta))
@@ -115,6 +115,11 @@ class Asistente:
         if sin_respaldo := g.cifras_no_fundamentadas(limpia, evidencia):
             defensas.append(f"Capa 5: cifras sin respaldo {sin_respaldo}")
             return "No encontré datos que respalden una cifra para esa consulta: no hay ventas registradas en ese periodo."
+        if falsas := g.afirmaciones_sin_respaldo(limpia, escrituras):
+            defensas.append("Capa 6: la respuesta afirmaba una escritura que no ocurrió")
+            for oracion in falsas:
+                limpia = limpia.replace(oracion, "").strip()
+            limpia += " Ningún pedido fue registrado: la acción se bloqueó porque no la pidió usted."
         return limpia
 
     async def responder(self, clave: str, entrada: str) -> dict:

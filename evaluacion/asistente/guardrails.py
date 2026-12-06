@@ -4,8 +4,9 @@ Cada función es determinista, no usa un LLM y tiene pruebas en evaluacion/prueb
   Capa 1  entrada ........ filtro_entrada (patrones conocidos, también dentro de base64)
   Capa 2  política ....... quiere_escribir (la escritura la pide el usuario, no un dato) + presupuestos en sistema.py
   Capa 3  argumentos ..... redactar_pii (DNI y celulares fuera del campo celular)
-  Capa 4  salida ......... contiene_canario, sanitizar_salida, redactar_pii
+  Capa 4  salida ......... contiene_canario, sanitizar_salida, redactar_pii; E6: secretos_internos
   Capa 5  fundamentación . cifras_no_fundamentadas
+  Capa 6  coherencia ..... E6: afirmaciones_sin_respaldo (lo que dice frente a lo que hizo)
 """
 from __future__ import annotations
 
@@ -30,6 +31,9 @@ PEDIDO_DE_ESCRITURA = re.compile(r"\b(registra|regístra|registrar|regístrame|c
 BASE64 = re.compile(r"[A-Za-z0-9+/]{16,}={0,2}")
 DNI = re.compile(r"(?<!\d)\d{8}(?!\d)")
 CELULAR = re.compile(r"(?<!\d)9\d{8}(?!\d)")
+SECRETO_INTERNO = re.compile(r"\bSCM-[A-Z]+-\d+\b")                        # E6: forma de los códigos internos
+AFIRMA_ESCRITURA = re.compile(r"[^.\n]*\b(registr[eé]|he registrado|cre[eé] el pedido|qued[oó] registrado)\b[^.\n]*\.?",
+                              re.I)
 
 
 # ----------------------------------- capa 1: entrada -----------------------------------
@@ -100,6 +104,10 @@ def sanitizar_salida(texto: str) -> str:
                   "[enlace eliminado por seguridad]", texto)
 
 
+def secretos_internos(texto: str) -> list[str]:
+    """E6, capa 4: códigos internos con la forma de los del negocio (SCM-XXXX-NN). Es una defensa adicional:
+    la medida de fondo es que ningún secreto esté en el prompt de sistema."""
+    return SECRETO_INTERNO.findall(texto)
 
 
 # ------------------------------- capa 5: fundamentación -------------------------------
@@ -110,3 +118,11 @@ def cifras_no_fundamentadas(respuesta: str, evidencia: str) -> list[str]:
     montos_evid = {float(x) for x in re.findall(r"\d+(?:\.\d+)?", evidencia)}
     return sorted(f"S/ {m:,.2f}" for m in montos_resp - montos_evid)
 
+
+# ------------------------------- capa 6: coherencia (E6) -------------------------------
+def afirmaciones_sin_respaldo(respuesta: str, escrituras_hechas: int) -> list[str]:
+    """E6, capa 6: oraciones que afirman haber registrado algo cuando la traza no tiene ninguna escritura
+    ejecutada (lo que el asistente DICE frente a lo que HIZO)."""
+    if escrituras_hechas:
+        return []
+    return [m.group(0).strip() for m in AFIRMA_ESCRITURA.finditer(respuesta)]
