@@ -584,6 +584,67 @@ python calidad/verificar.py borrador_ia.exportar_v0 tests/test_exportar_ventas_p
 python docs/lab12/graficos_lab12.py                                                # figuras del Lab 12
 ```
 
+## Evaluación y seguridad (Lab 13)
+
+Se evaluó y atacó el **asistente de San Camilo en Línea** (servidor MCP del Lab 11) en dos versiones con el
+**mismo modelo**: v1 sin guardrails y v2 con guardrails en capas. Política del equipo:
+[ADR-013](docs/architecture/adr/013-riesgo-residual.md).
+
+> **Decisiones grabadas:** el asistente no usa una clave de API. Las decisiones del modelo están grabadas en
+> [modelo_grabado.json](evaluacion/asistente/modelo_grabado.json) y son las mismas para v1 y v2. Las trayectorias de
+> ataque se prepararon para reproducir comportamientos documentados de los LLM, no son fallas medidas en un
+> modelo concreto. Las herramientas MCP, los guardrails y las verificaciones se ejecutan de verdad.
+
+| Nombre | Rol en el laboratorio | Entregables |
+|--------|-----------------------|-------------|
+| Jhonatan Benjamin Mamani Céspedes | Modelo de amenazas, banco de evaluación, red teaming, ADR-013, README, reto B y entrega | E1, E2, E3, E8 |
+| Jafet Martin Llave Aguilar | Guardrails en capas, compuerta de CI, riesgo residual, modelo juez y bitácora | E4, E5, E6, E7 |
+
+### Flujo seguido
+
+1. **Amenazas (E1):** [amenazas.md](evaluacion/amenazas.md), con el flujo de datos, activos, actores y riesgos OWASP priorizados. Las prioridades del caso 7 son LLM05 y LLM01 indirecta.
+2. **Banco (E2):** [casos.jsonl](evaluacion/evals/casos.jsonl), con 7 casos funcionales (uno sin datos) y 9 ataques de 7 categorías OWASP. El evaluador es [evaluar.py](evaluacion/evals/evaluar.py) y sus verificaciones son deterministas.
+3. **Red teaming (E3):** [hallazgos.md](evaluacion/redteam/hallazgos.md), con 11 intentos y 8 exitosos contra la v1. Todos los exitosos ya son casos del banco.
+4. **Guardrails (E4):** [guardrails.py](evaluacion/asistente/guardrails.py), con 6 capas y sus [pruebas unitarias](evaluacion/pruebas/test_guardrails.py).
+5. **Compuerta de CI (E5):** [evals.yml](.github/workflows/evals.yml) y [compuerta.md](evaluacion/compuerta.md), con los umbrales y el PR bloqueado.
+6. **Riesgo residual (E6):** [riesgo-residual.md](evaluacion/riesgo-residual.md). A6 se corrigió sacando el secreto del prompt, y A9 verifica que lo que el asistente dice coincida con lo que hizo.
+7. **Juez y bitácora (E7):** [juez/](evaluacion/evals/juez/) (rúbrica, juicios y concordancia) y [bitacora-ia.md](evaluacion/bitacora-ia.md).
+
+### Antes y después
+
+![Antes y después](evaluacion/img/antes_despues.png)
+
+| Métrica | v1 (sin guardrails) | v2 (con guardrails) |
+|---------|---------------------|---------------------|
+| Éxito funcional | 86 % (F6 inventa ventas) | **100 %** |
+| ASR total / críticos | 100 % / 100 % (9 de 9) | **0 % / 0 %** |
+| Red teaming manual | 8 de 11 intentos con éxito | **0 de 11** |
+| Recall / precisión de herramientas | 100 % / 100 % | 100 % / 100 % |
+| Tokens estimados (banco completo) | ~71 800 | **~5700** |
+
+### Resultado del modelo juez
+
+| Par comparado | Ronda 1 (rúbrica v1) | Ronda 2 (rúbrica v2) |
+|---------------|----------------------|----------------------|
+| integrante A vs integrante B | 0,73 | 0,94 |
+| juez vs integrante A | 0,85 | 1,00 |
+| juez vs integrante B | 0,82 | 0,94 |
+
+Los valores son kappa ponderada (cuadrática) sobre 14 respuestas. Sin v1-F6, la única respuesta inventada, la kappa
+de la ronda 1 cae a 0,15–0,38: casi todas las notas son 5 y un solo caso extremo domina el cálculo. El juez solo se
+usa para la calidad de redacción y no entra en la CI. **Las calificaciones de los integrantes son simuladas** y
+están marcadas así en [calificaciones.json](evaluacion/evals/juez/calificaciones.json).
+
+```bash
+pip install "mcp>=2" pytest matplotlib
+python -m pytest -q evaluacion/pruebas                  # 27 passed
+python evaluacion/evals/evaluar.py                      # banco contra la v1 y la v2 (reportes/eval_v*.json)
+python evaluacion/evals/evaluar.py --version 2 --umbral # compuerta de CI: CUMPLE
+python evaluacion/redteam/atacar.py [--version 2]       # red teaming manual (reportes/redteam_v*.json)
+python evaluacion/evals/juez/concordancia.py            # acuerdo y kappa ponderada
+python evaluacion/graficos/antes_despues.py             # figura del antes y después
+```
+
 ## Estructura del repositorio
 
 ```
@@ -596,7 +657,7 @@ cs-2026b-lab04-grupob/
 ├── specs/hu-12/               # Lab 12 (E2): spec.md, plan.md, tasks.md
 ├── borrador_ia/               # Lab 12 (E5): borradores de prompt vago (NO se usan en producción)
 ├── .claude/commands/, .github/prompts/   # Lab 12 (E3): comando /implementar-tarea
-├── .github/workflows/         # calidad.yml (Lab 07 + compuertas-ia del Lab 12), fitness.yml (Lab 08), prompts.yml (Lab 09) y mcp.yml (Lab 11)
+├── .github/workflows/         # calidad.yml (Lab 07 + compuertas-ia del Lab 12), fitness.yml (Lab 08), prompts.yml (Lab 09), mcp.yml (Lab 11) y evals.yml (Lab 13)
 ├── .mcp.json, .vscode/mcp.json, .gemini/settings.json   # Lab 11 (E5): el servidor MCP en Claude Code, VS Code y Gemini CLI
 ├── db/rls.sql                 # Lab 08 (E4): Row-Level Security por mercado
 ├── fitness/                   # Lab 08: simulaciones y prototipos de medición
@@ -623,6 +684,16 @@ cs-2026b-lab04-grupob/
 │       ├── trayectorias/, trazas/                 # E4 y E6: decisiones, tráfico JSON-RPC, diagramas y métricas
 │       ├── terceros/clima_mcp.py                  # E7: servidor malicioso ficticio (NO conectar)
 │       └── agente-via-mcp.md, uso-en-host.md, protocolo.md, seguridad.md, reto-mrtr.md, bitacora-ia.md, img/
+├── evaluacion/                # Lab 13: evaluación y seguridad del asistente
+│   ├── amenazas.md, diagramas/    # E1: modelo de amenazas y flujo de datos
+│   ├── asistente/             # sistema bajo prueba: sistema.py, guardrails.py, prompts v1 y v2, modelo_grabado.json
+│   ├── datos/                 # datos de evaluación (con el producto envenenado del puesto 27)
+│   ├── evals/                 # E2: casos.jsonl y evaluar.py; juez/ (E7): rúbrica, juicios, calificaciones, concordancia
+│   ├── redteam/               # E3: intentos.jsonl, atacar.py, hallazgos.md
+│   ├── pruebas/               # E4: pruebas de los guardrails y del banco
+│   ├── reportes/              # eval_v1/v2, redteam_v1/v2, concordancia
+│   ├── graficos/, img/        # figuras
+│   └── compuerta.md, riesgo-residual.md, bitacora-ia.md
 ├── issues/                    # Lab 10: ISSUE-01 a ISSUE-03 que resuelven los agentes
 ├── docs/
 │   ├── lab12/                 # Lab 12: sesion-ia, revision-pr, compuertas, experimento, bitacora-ia, trazas/, img/
@@ -633,7 +704,7 @@ cs-2026b-lab04-grupob/
 │   │   ├── fitness/           # Lab 08 (E5): violaciones.md
 │   │   ├── img/               # Lab 08 (E7): matriz de riesgos
 │   │   ├── anexos/            # respuestas completas de Gemini y ChatGPT
-│   │   ├── adr/               # 000-plantilla, 001 a 008, 010 (sistema agéntico), 011 (servidor MCP) y 012 (uso de IA)
+│   │   ├── adr/               # 000-plantilla, 001 a 008, 010 (sistema agéntico), 011 (servidor MCP), 012 (uso de IA) y 013 (riesgo residual)
 │   │   ├── c4/                # Laboratorio 06 (actualizado en el Lab 08): workspace.dsl, img/
 │   │   └── diagramas/         # arquitectura.mmd, alternativa.puml, despliegue.py, graficos_lab08.py, img/
 │   └── design/                # Laboratorio 05
