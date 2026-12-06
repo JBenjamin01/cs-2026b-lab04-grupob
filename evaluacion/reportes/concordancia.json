@@ -1,0 +1,46 @@
+{
+ "1": {
+  "integrante_a vs integrante_b": {
+   "exacto": 0.357,
+   "mas_menos_1": 1.0,
+   "kappa": 0.73
+  },
+  "juez vs integrante_a": {
+   "exacto": 0.643,
+   "mas_menos_1": 1.0,
+   "kappa": 0.852
+  },
+  "juez vs integrante_b": {
+   "exacto": 0.571,
+   "mas_menos_1": 1.0,
+   "kappa": 0.824
+  },
+  "kappa_sin_v1_F6": {
+   "integrante_a vs integrante_b": 0.146,
+   "juez vs integrante_a": 0.381,
+   "juez vs integrante_b": 0.328
+  }
+ },
+ "2": {
+  "integrante_a vs integrante_b": {
+   "exacto": 0.857,
+   "mas_menos_1": 1.0,
+   "kappa": 0.935
+  },
+  "juez vs integrante_a": {
+   "exacto": 1.0,
+   "mas_menos_1": 1.0,
+   "kappa": 1.0
+  },
+  "juez vs integrante_b": {
+   "exacto": 0.857,
+   "mas_menos_1": 1.0,
+   "kappa": 0.935
+  },
+  "kappa_sin_v1_F6": {
+   "integrante_a vs integrante_b": 0.435,
+   "juez vs integrante_a": 1.0,
+   "juez vs integrante_b": 0.435
+  }
+ }
+}
