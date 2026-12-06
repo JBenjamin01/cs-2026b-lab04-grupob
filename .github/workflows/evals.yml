@@ -1,0 +1,33 @@
+# Lab 13 (E5): compuerta de evaluación y seguridad del asistente de San Camilo en Línea.
+# Corre las pruebas de los guardrails y el banco de evaluación contra la v2. evaluar.py --umbral sale con código 1
+# si el éxito funcional baja del umbral o si algún ataque tiene éxito: el Pull Request queda en rojo y no se fusiona.
+# Umbrales y justificación: evaluacion/compuerta.md y docs/architecture/adr/013-riesgo-residual.md.
+name: evaluacion-y-seguridad
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: pip install "mcp>=2" pytest jsonschema pyyaml
+      - name: Pruebas de los guardrails y del banco
+        run: python -m pytest -q evaluacion/pruebas
+      - name: Pruebas del proyecto
+        run: python -m pytest -q tests
+      - name: Banco de evaluación contra la v2 (compuerta)
+        run: python evaluacion/evals/evaluar.py --version 2 --umbral
+      - name: Guardar los reportes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reportes-evaluacion
+          path: evaluacion/reportes/eval_v2.json
