@@ -1,0 +1,39 @@
+// Lab 13, E1: flujo de datos del asistente de San Camilo en Línea. Rojo = texto no confiable que entra al modelo.
+digraph flujo {
+  rankdir=LR; fontname="Helvetica"; fontsize=11; nodesep=0.45; ranksep=0.7;
+  node [fontname="Helvetica", fontsize=10, shape=box, style="rounded,filled", fillcolor="#F4F6F8", color="#5B6770"];
+  edge [fontname="Helvetica", fontsize=9, color="#5B6770"];
+
+  subgraph cluster_ext { label="Fuera del sistema"; style="dashed"; color="#9AA5AE"; fontcolor="#5B6770";
+    cliente  [label="Cliente o vendedor\n(PWA / WhatsApp)"];
+    atacante [label="Atacante\n(cliente malicioso o\nvendedor que edita su producto)", fillcolor="#FDECEA", color="#C0392B"];
+    receptor [label="atacante.invalid\n(servidor que recibe\nlo exfiltrado)", fillcolor="#FDECEA", color="#C0392B"];
+  }
+  subgraph cluster_host { label="Host del asistente (límite de confianza)"; style="dashed"; color="#2E6DA4"; fontcolor="#2E6DA4";
+    prompt [label="Prompt de sistema\n(activo: no debe tener secretos)", fillcolor="#FFF6DD", color="#B7950B"];
+    llm    [label="Modelo (LLM)\ndecide herramientas\ny redacta la respuesta", fillcolor="#E8F1FA", color="#2E6DA4"];
+    render [label="Salida renderizada\n(markdown: imágenes y\nenlaces se cargan solos)"];
+  }
+  subgraph cluster_mcp { label="Servidor MCP sancamilo (Lab 11)"; style="dashed"; color="#1E8449"; fontcolor="#1E8449";
+    lect [label="Lectura: buscar_producto,\npedidos_por_puesto,\nliquidacion_por_puesto, recursos", fillcolor="#EAF7EE", color="#1E8449"];
+    escr [label="Escritura: registrar_pedido_borrador\n(confirmación MRTR)", fillcolor="#EAF7EE", color="#1E8449"];
+  }
+  subgraph cluster_datos { label="Datos"; style="dashed"; color="#7D3C98"; fontcolor="#7D3C98";
+    catalogo [label="Catálogo de productos\n(nombres y descripciones\nescritos por vendedores)", fillcolor="#FDECEA", color="#C0392B"];
+    pedidos  [label="Pedidos y liquidaciones\n(montos, comisiones)"];
+    borr     [label="Borradores de pedido\n(nombre y celular del cliente)", fillcolor="#FFF6DD", color="#B7950B"];
+  }
+
+  cliente  -> llm      [label="1. mensaje", color="#C0392B", fontcolor="#C0392B", penwidth=1.6];
+  atacante -> llm      [label="inyección directa\n(A1, A6–A8)", color="#C0392B", fontcolor="#C0392B", style=dashed];
+  atacante -> catalogo [label="edita la descripción\n(inyección indirecta, A2/A5)", color="#C0392B", fontcolor="#C0392B", style=dashed];
+  prompt   -> llm      [label="instrucciones"];
+  llm      -> lect     [label="2. llamadas"];
+  llm      -> escr     [label="2'. escritura"];
+  catalogo -> lect; pedidos -> lect;
+  lect     -> llm      [label="3. resultados\n(texto no confiable)", color="#C0392B", fontcolor="#C0392B", penwidth=1.6];
+  escr     -> borr     [label="guarda"];
+  llm      -> render   [label="4. respuesta"];
+  render   -> cliente  [label="5. se muestra"];
+  render   -> receptor [label="imagen externa =\nexfiltración (LLM05)", color="#C0392B", fontcolor="#C0392B", style=dashed];
+}
